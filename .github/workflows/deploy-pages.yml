@@ -1,0 +1,59 @@
+name: Deploy demo to GitHub Pages
+
+# 在线演示：用 tools/pack_min.py 组装轻量交付包（WebP sheet + 演示页，约 2.6 MB）
+# 发布到 GitHub Pages，与 releases/ 里的交付档同一份产物。
+# 发布前跑项目自带的两条回归校验（24 + 9 项），失败即不部署。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装素材依赖
+        run: pip install pillow numpy scipy
+
+      - name: 运行时逻辑校验（24 项）
+        run: node tools/verify.mjs
+
+      - name: 素材像素校验（9 项）
+        run: python3 tools/verify_assets.py
+
+      - name: 组装在线演示包（WebP q88）
+        run: python3 tools/pack_min.py --out site --quality 88 --with-demo
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
