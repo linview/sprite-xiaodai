@@ -1,0 +1,33 @@
+/* SPA 外壳样式：导航、视图切换、通用按钮。首页与 Bot 演示页的样式分别作用域化到 #view-home / #view-bot。 */
+:root{
+  --bg:#f6f8fc; --panel:#fff; --ink:#131a2b; --ink2:#3a455c; --muted:#6d7890; --line:#e4e9f3;
+  --accent:#2f6bff; --accent-soft:#eaf0ff; --micro:#0ea5e9; --confirm:#f59e0b;
+  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:24px;
+  padding:12px 28px;background:rgba(246,248,252,.86);backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.2px}
+.brand-mark{width:22px;height:22px;border-radius:7px;
+  background:linear-gradient(135deg,#2f6bff 0%,#7aa2ff 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.nav-links{display:flex;gap:20px;margin-left:auto;font-size:13.5px}
+.nav-links a{color:var(--ink2);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent;transition:.15s}
+.nav-links a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-cta{font-size:13px;font-weight:600;text-decoration:none;color:#fff;background:var(--accent);
+  padding:8px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(47,107,255,.28);transition:.15s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(47,107,255,.34)}
+.nav-cta.on{background:#131a2b;box-shadow:none}
+
+.view[hidden]{display:none}
+@media(max-width:860px){
+  .nav{padding:10px 16px;gap:12px}
+  .nav-links{display:none}
+}

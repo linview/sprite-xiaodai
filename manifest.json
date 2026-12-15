@@ -1,0 +1,2175 @@
+{
+  "name": "magic-xiaodai emotion sprites",
+  "version": "1.0",
+  "source": "magic-xiaodai.png",
+  "character_lock": "同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像",
+  "frame": {
+    "width": 320,
+    "height": 364,
+    "count": 8,
+    "layout": "horizontal-1x8",
+    "unit": "px",
+    "sheet_width": 2560,
+    "sheet_height": 364,
+    "format": "PNG",
+    "variants": {
+      "8": 2560,
+      "16": 5120
+    }
+  },
+  "usage": {
+    "opaque": "sheets/<id>_opaque.png 用于浅色卡片",
+    "alpha": "sheets/<id>_alpha.png 用于任意背景",
+    "step": "background-position: -N*320px 0",
+    "loop": true,
+    "playback_note": "默认用 pingpong_order 播放 1..8,7..2 循环；硬循环 1..8->1 存在可见接缝，数值见各主题 continuity.loop_seam_mae",
+    "component": "xiaodai-agent.js (XiaodaiAgent，依赖 window.XIAODAI_MANIFEST)",
+    "variants": "原 8 帧主题 id 保持 <id>；稳定版 16 帧主题 id 为 <id>_16。XiaodaiAgent.setEmotion(id) 与 setVariant(baseId, 8|16) 均可切换。",
+    "compare": "preview-16.html：8 帧与 16 帧并排同步播放，共享速度滑块"
+  },
+  "themes": [
+    {
+      "id": "waiting",
+      "label": "等待中",
+      "en": "Waiting",
+      "frame_count": 8,
+      "fps": 5.0,
+      "loop": true,
+      "total_ms": 1640,
+      "sheet_opaque": "sheets/waiting_opaque.png",
+      "sheet_alpha": "sheets/waiting_alpha.png",
+      "gif": "gif/waiting.gif",
+      "webp_alpha": "gif/waiting_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          4.3,
+          1.77,
+          2.31,
+          10.26,
+          8.39,
+          2.28,
+          4.39
+        ],
+        "loop_seam_mae": 6.28,
+        "max_step": 10.26
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "idle_gaze",
+          "label": "待机注视",
+          "duration_ms": 200,
+          "png": "frames/waiting/01_idle_gaze.png",
+          "alpha": "frames_alpha/waiting/01_idle_gaze.png"
+        },
+        {
+          "index": 2,
+          "id": "soft_blink",
+          "label": "轻眨眨眼",
+          "duration_ms": 120,
+          "png": "frames/waiting/02_soft_blink.png",
+          "alpha": "frames_alpha/waiting/02_soft_blink.png"
+        },
+        {
+          "index": 3,
+          "id": "glance_left",
+          "label": "视线左移",
+          "duration_ms": 180,
+          "png": "frames/waiting/03_glance_left.png",
+          "alpha": "frames_alpha/waiting/03_glance_left.png"
+        },
+        {
+          "index": 4,
+          "id": "glance_right",
+          "label": "视线右移",
+          "duration_ms": 180,
+          "png": "frames/waiting/04_glance_right.png",
+          "alpha": "frames_alpha/waiting/04_glance_right.png"
+        },
+        {
+          "index": 5,
+          "id": "hand_rising",
+          "label": "抬手近颊",
+          "duration_ms": 220,
+          "png": "frames/waiting/05_hand_rising.png",
+          "alpha": "frames_alpha/waiting/05_hand_rising.png"
+        },
+        {
+          "index": 6,
+          "id": "chin_rest",
+          "label": "托腮静候",
+          "duration_ms": 320,
+          "png": "frames/waiting/06_chin_rest.png",
+          "alpha": "frames_alpha/waiting/06_chin_rest.png"
+        },
+        {
+          "index": 7,
+          "id": "soft_exhale",
+          "label": "轻舒一口气",
+          "duration_ms": 220,
+          "png": "frames/waiting/07_soft_exhale.png",
+          "alpha": "frames_alpha/waiting/07_soft_exhale.png"
+        },
+        {
+          "index": 8,
+          "id": "return_idle",
+          "label": "回到待机",
+          "duration_ms": 200,
+          "png": "frames/waiting/08_return_idle.png",
+          "alpha": "frames_alpha/waiting/08_return_idle.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/waiting_loop.gif",
+      "loop_webp_alpha": "gif/waiting_loop_alpha.webp",
+      "loop_total_ms": 2880
+    },
+    {
+      "id": "working",
+      "label": "工作中",
+      "en": "Working",
+      "frame_count": 8,
+      "fps": 6.0,
+      "loop": true,
+      "total_ms": 1340,
+      "sheet_opaque": "sheets/working_opaque.png",
+      "sheet_alpha": "sheets/working_alpha.png",
+      "gif": "gif/working.gif",
+      "webp_alpha": "gif/working_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          10.95,
+          6.51,
+          4.29,
+          11.43,
+          5.61,
+          7.85,
+          5.24
+        ],
+        "loop_seam_mae": 15.67,
+        "max_step": 11.43
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "gaze_down",
+          "label": "视线落屏",
+          "duration_ms": 160,
+          "png": "frames/working/01_gaze_down.png",
+          "alpha": "frames_alpha/working/01_gaze_down.png"
+        },
+        {
+          "index": 2,
+          "id": "focus_set",
+          "label": "专注聚焦",
+          "duration_ms": 160,
+          "png": "frames/working/02_focus_set.png",
+          "alpha": "frames_alpha/working/02_focus_set.png"
+        },
+        {
+          "index": 3,
+          "id": "hand_prepare",
+          "label": "抬手预备",
+          "duration_ms": 160,
+          "png": "frames/working/03_hand_prepare.png",
+          "alpha": "frames_alpha/working/03_hand_prepare.png"
+        },
+        {
+          "index": 4,
+          "id": "typing_start",
+          "label": "开始输入",
+          "duration_ms": 140,
+          "png": "frames/working/04_typing_start.png",
+          "alpha": "frames_alpha/working/04_typing_start.png"
+        },
+        {
+          "index": 5,
+          "id": "typing_continue",
+          "label": "双手输入",
+          "duration_ms": 140,
+          "png": "frames/working/05_typing_continue.png",
+          "alpha": "frames_alpha/working/05_typing_continue.png"
+        },
+        {
+          "index": 6,
+          "id": "brief_pause",
+          "label": "短暂停顿",
+          "duration_ms": 240,
+          "png": "frames/working/06_brief_pause.png",
+          "alpha": "frames_alpha/working/06_brief_pause.png"
+        },
+        {
+          "index": 7,
+          "id": "small_nod",
+          "label": "微颔首",
+          "duration_ms": 180,
+          "png": "frames/working/07_small_nod.png",
+          "alpha": "frames_alpha/working/07_small_nod.png"
+        },
+        {
+          "index": 8,
+          "id": "refocus",
+          "label": "回到专注",
+          "duration_ms": 160,
+          "png": "frames/working/08_refocus.png",
+          "alpha": "frames_alpha/working/08_refocus.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/working_loop.gif",
+      "loop_webp_alpha": "gif/working_loop_alpha.webp",
+      "loop_total_ms": 2360
+    },
+    {
+      "id": "answering",
+      "label": "问答中",
+      "en": "Answering",
+      "frame_count": 8,
+      "fps": 6.0,
+      "loop": true,
+      "total_ms": 1420,
+      "sheet_opaque": "sheets/answering_opaque.png",
+      "sheet_alpha": "sheets/answering_alpha.png",
+      "gif": "gif/answering.gif",
+      "webp_alpha": "gif/answering_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          6.17,
+          8.72,
+          6.61,
+          13.14,
+          2.36,
+          4.29,
+          7.94
+        ],
+        "loop_seam_mae": 15.01,
+        "max_step": 13.14
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "attentive_gaze",
+          "label": "正视倾听",
+          "duration_ms": 180,
+          "png": "frames/answering/01_attentive_gaze.png",
+          "alpha": "frames_alpha/answering/01_attentive_gaze.png"
+        },
+        {
+          "index": 2,
+          "id": "brow_lift",
+          "label": "眉眼微扬",
+          "duration_ms": 140,
+          "png": "frames/answering/02_brow_lift.png",
+          "alpha": "frames_alpha/answering/02_brow_lift.png"
+        },
+        {
+          "index": 3,
+          "id": "mouth_open",
+          "label": "开口应答",
+          "duration_ms": 160,
+          "png": "frames/answering/03_mouth_open.png",
+          "alpha": "frames_alpha/answering/03_mouth_open.png"
+        },
+        {
+          "index": 4,
+          "id": "gesture_start",
+          "label": "抬手示意",
+          "duration_ms": 180,
+          "png": "frames/answering/04_gesture_start.png",
+          "alpha": "frames_alpha/answering/04_gesture_start.png"
+        },
+        {
+          "index": 5,
+          "id": "gesture_explain",
+          "label": "倾身解说",
+          "duration_ms": 180,
+          "png": "frames/answering/05_gesture_explain.png",
+          "alpha": "frames_alpha/answering/05_gesture_explain.png"
+        },
+        {
+          "index": 6,
+          "id": "gesture_expand",
+          "label": "手势展开",
+          "duration_ms": 180,
+          "png": "frames/answering/06_gesture_expand.png",
+          "alpha": "frames_alpha/answering/06_gesture_expand.png"
+        },
+        {
+          "index": 7,
+          "id": "conclude_smile",
+          "label": "收尾微笑",
+          "duration_ms": 200,
+          "png": "frames/answering/07_conclude_smile.png",
+          "alpha": "frames_alpha/answering/07_conclude_smile.png"
+        },
+        {
+          "index": 8,
+          "id": "return_listen",
+          "label": "回到倾听",
+          "duration_ms": 200,
+          "png": "frames/answering/08_return_listen.png",
+          "alpha": "frames_alpha/answering/08_return_listen.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/answering_loop.gif",
+      "loop_webp_alpha": "gif/answering_loop_alpha.webp",
+      "loop_total_ms": 2460
+    },
+    {
+      "id": "confused",
+      "label": "疑惑中",
+      "en": "Confused",
+      "frame_count": 8,
+      "fps": 5.0,
+      "loop": true,
+      "total_ms": 1640,
+      "sheet_opaque": "sheets/confused_opaque.png",
+      "sheet_alpha": "sheets/confused_alpha.png",
+      "gif": "gif/confused.gif",
+      "webp_alpha": "gif/confused_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          7.77,
+          9.67,
+          19.7,
+          14.86,
+          6.25,
+          9.19,
+          13.35
+        ],
+        "loop_seam_mae": 17.62,
+        "max_step": 19.7
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "neutral_gaze",
+          "label": "平静正视",
+          "duration_ms": 180,
+          "png": "frames/confused/01_neutral_gaze.png",
+          "alpha": "frames_alpha/confused/01_neutral_gaze.png"
+        },
+        {
+          "index": 2,
+          "id": "brow_knit",
+          "label": "眉心微蹙",
+          "duration_ms": 180,
+          "png": "frames/confused/02_brow_knit.png",
+          "alpha": "frames_alpha/confused/02_brow_knit.png"
+        },
+        {
+          "index": 3,
+          "id": "head_tilt",
+          "label": "歪头思索",
+          "duration_ms": 200,
+          "png": "frames/confused/03_head_tilt.png",
+          "alpha": "frames_alpha/confused/03_head_tilt.png"
+        },
+        {
+          "index": 4,
+          "id": "lip_press",
+          "label": "抿嘴迟疑",
+          "duration_ms": 200,
+          "png": "frames/confused/04_lip_press.png",
+          "alpha": "frames_alpha/confused/04_lip_press.png"
+        },
+        {
+          "index": 5,
+          "id": "hand_to_chin",
+          "label": "手抵下颌",
+          "duration_ms": 220,
+          "png": "frames/confused/05_hand_to_chin.png",
+          "alpha": "frames_alpha/confused/05_hand_to_chin.png"
+        },
+        {
+          "index": 6,
+          "id": "glance_up",
+          "label": "目光上扬",
+          "duration_ms": 260,
+          "png": "frames/confused/06_glance_up.png",
+          "alpha": "frames_alpha/confused/06_glance_up.png"
+        },
+        {
+          "index": 7,
+          "id": "deeper_puzzle",
+          "label": "更显不解",
+          "duration_ms": 220,
+          "png": "frames/confused/07_deeper_puzzle.png",
+          "alpha": "frames_alpha/confused/07_deeper_puzzle.png"
+        },
+        {
+          "index": 8,
+          "id": "blink_reset",
+          "label": "轻眨回神",
+          "duration_ms": 180,
+          "png": "frames/confused/08_blink_reset.png",
+          "alpha": "frames_alpha/confused/08_blink_reset.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/confused_loop.gif",
+      "loop_webp_alpha": "gif/confused_loop_alpha.webp",
+      "loop_total_ms": 2920
+    },
+    {
+      "id": "apologizing",
+      "label": "抱歉ing",
+      "en": "Apologizing",
+      "frame_count": 8,
+      "fps": 5.0,
+      "loop": true,
+      "total_ms": 1780,
+      "sheet_opaque": "sheets/apologizing_opaque.png",
+      "sheet_alpha": "sheets/apologizing_alpha.png",
+      "gif": "gif/apologizing.gif",
+      "webp_alpha": "gif/apologizing_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          4.66,
+          4.83,
+          8.21,
+          13.3,
+          10.69,
+          12.71,
+          9.85
+        ],
+        "loop_seam_mae": 13.46,
+        "max_step": 13.3
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "polite_smile",
+          "label": "礼貌浅笑",
+          "duration_ms": 180,
+          "png": "frames/apologizing/01_polite_smile.png",
+          "alpha": "frames_alpha/apologizing/01_polite_smile.png"
+        },
+        {
+          "index": 2,
+          "id": "smile_fade",
+          "label": "笑意收起",
+          "duration_ms": 180,
+          "png": "frames/apologizing/02_smile_fade.png",
+          "alpha": "frames_alpha/apologizing/02_smile_fade.png"
+        },
+        {
+          "index": 3,
+          "id": "gaze_drop",
+          "label": "垂眸",
+          "duration_ms": 220,
+          "png": "frames/apologizing/03_gaze_drop.png",
+          "alpha": "frames_alpha/apologizing/03_gaze_drop.png"
+        },
+        {
+          "index": 4,
+          "id": "head_dip",
+          "label": "微低头",
+          "duration_ms": 220,
+          "png": "frames/apologizing/04_head_dip.png",
+          "alpha": "frames_alpha/apologizing/04_head_dip.png"
+        },
+        {
+          "index": 5,
+          "id": "hand_on_chest",
+          "label": "手抚胸前",
+          "duration_ms": 260,
+          "png": "frames/apologizing/05_hand_on_chest.png",
+          "alpha": "frames_alpha/apologizing/05_hand_on_chest.png"
+        },
+        {
+          "index": 6,
+          "id": "slight_bow",
+          "label": "轻躬致歉",
+          "duration_ms": 300,
+          "png": "frames/apologizing/06_slight_bow.png",
+          "alpha": "frames_alpha/apologizing/06_slight_bow.png"
+        },
+        {
+          "index": 7,
+          "id": "glance_up",
+          "label": "抬眼试探",
+          "duration_ms": 220,
+          "png": "frames/apologizing/07_glance_up.png",
+          "alpha": "frames_alpha/apologizing/07_glance_up.png"
+        },
+        {
+          "index": 8,
+          "id": "soft_return",
+          "label": "歉意浅笑",
+          "duration_ms": 200,
+          "png": "frames/apologizing/08_soft_return.png",
+          "alpha": "frames_alpha/apologizing/08_soft_return.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/apologizing_loop.gif",
+      "loop_webp_alpha": "gif/apologizing_loop_alpha.webp",
+      "loop_total_ms": 3180
+    },
+    {
+      "id": "overwhelmed",
+      "label": "崩溃中",
+      "en": "Overwhelmed",
+      "frame_count": 8,
+      "fps": 5.0,
+      "loop": true,
+      "total_ms": 1780,
+      "sheet_opaque": "sheets/overwhelmed_opaque.png",
+      "sheet_alpha": "sheets/overwhelmed_alpha.png",
+      "gif": "gif/overwhelmed.gif",
+      "webp_alpha": "gif/overwhelmed_alpha.webp",
+      "continuity": {
+        "adjacent_mae": [
+          3.75,
+          2.3,
+          5.36,
+          12.76,
+          9.57,
+          8.79,
+          12.35
+        ],
+        "loop_seam_mae": 16.12,
+        "max_step": 12.76
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "forced_smile",
+          "label": "强撑微笑",
+          "duration_ms": 180,
+          "png": "frames/overwhelmed/01_forced_smile.png",
+          "alpha": "frames_alpha/overwhelmed/01_forced_smile.png"
+        },
+        {
+          "index": 2,
+          "id": "smile_stiffen",
+          "label": "笑意僵住",
+          "duration_ms": 180,
+          "png": "frames/overwhelmed/02_smile_stiffen.png",
+          "alpha": "frames_alpha/overwhelmed/02_smile_stiffen.png"
+        },
+        {
+          "index": 3,
+          "id": "brow_droop",
+          "label": "眉眼低垂",
+          "duration_ms": 200,
+          "png": "frames/overwhelmed/03_brow_droop.png",
+          "alpha": "frames_alpha/overwhelmed/03_brow_droop.png"
+        },
+        {
+          "index": 4,
+          "id": "eyes_close",
+          "label": "闭眼轻叹",
+          "duration_ms": 220,
+          "png": "frames/overwhelmed/04_eyes_close.png",
+          "alpha": "frames_alpha/overwhelmed/04_eyes_close.png"
+        },
+        {
+          "index": 5,
+          "id": "hand_on_forehead",
+          "label": "手扶额头",
+          "duration_ms": 260,
+          "png": "frames/overwhelmed/05_hand_on_forehead.png",
+          "alpha": "frames_alpha/overwhelmed/05_hand_on_forehead.png"
+        },
+        {
+          "index": 6,
+          "id": "head_low",
+          "label": "低头疲惫",
+          "duration_ms": 280,
+          "png": "frames/overwhelmed/06_head_low.png",
+          "alpha": "frames_alpha/overwhelmed/06_head_low.png"
+        },
+        {
+          "index": 7,
+          "id": "tired_sigh",
+          "label": "无声叹气",
+          "duration_ms": 240,
+          "png": "frames/overwhelmed/07_tired_sigh.png",
+          "alpha": "frames_alpha/overwhelmed/07_tired_sigh.png"
+        },
+        {
+          "index": 8,
+          "id": "face_cover",
+          "label": "掩面回神",
+          "duration_ms": 220,
+          "png": "frames/overwhelmed/08_face_cover.png",
+          "alpha": "frames_alpha/overwhelmed/08_face_cover.png"
+        }
+      ],
+      "pingpong_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "recommended_playback": "pingpong",
+      "loop_gif": "gif/overwhelmed_loop.gif",
+      "loop_webp_alpha": "gif/overwhelmed_loop_alpha.webp",
+      "loop_total_ms": 3160
+    },
+    {
+      "id": "answering_16",
+      "base_id": "answering",
+      "label": "问答中 · 16帧稳定版",
+      "en": "Answering (16f stabilized)",
+      "frame_count": 16,
+      "fps": 7.5,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2130,
+      "sheet_opaque": "sheets/answering_16_stable_opaque.png",
+      "sheet_alpha": "sheets/answering_16_stable_alpha.png",
+      "gif": "gif/answering_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 247.0,
+        "target_head_center_x": 195.5,
+        "max_head_center_jump": 8.25,
+        "face_scale_range": [
+          0.95,
+          1.0556
+        ],
+        "bottom_scale_range": [
+          0.9246,
+          1.0627
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.084
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          248.0,
+          248.0,
+          248.0,
+          245.0,
+          249.0,
+          249.0,
+          249.0,
+          246.0,
+          248.0,
+          244.0,
+          247.0,
+          247.0,
+          248.0,
+          246.0,
+          248.0,
+          247.0
+        ],
+        "adjacent_mae": [
+          7.28,
+          8.05,
+          14.92,
+          17.02,
+          2.4,
+          4.31,
+          11.4,
+          9.5,
+          14.98,
+          14.17,
+          2.59,
+          5.23,
+          8.88,
+          9.9,
+          11.54
+        ],
+        "report": "interp-experiment/answering_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "answering",
+        "sheet_opaque": "sheets/answering_opaque.png",
+        "sheet_alpha": "sheets/answering_alpha.png",
+        "gif": "gif/answering.gif",
+        "total_ms": 1420
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "正视倾听",
+          "duration_ms": 180,
+          "png": "frames16/answering/01_k1.png",
+          "alpha": "frames16_alpha/answering/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 80,
+          "png": "frames16/answering/02_h1.png",
+          "alpha": "frames16_alpha/answering/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "眉眼微扬",
+          "duration_ms": 140,
+          "png": "frames16/answering/03_k2.png",
+          "alpha": "frames16_alpha/answering/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 75,
+          "png": "frames16/answering/04_h2.png",
+          "alpha": "frames16_alpha/answering/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "开口应答",
+          "duration_ms": 160,
+          "png": "frames16/answering/05_k3.png",
+          "alpha": "frames16_alpha/answering/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 85,
+          "png": "frames16/answering/06_h3.png",
+          "alpha": "frames16_alpha/answering/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "抬手示意",
+          "duration_ms": 180,
+          "png": "frames16/answering/07_k4.png",
+          "alpha": "frames16_alpha/answering/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 90,
+          "png": "frames16/answering/08_h4.png",
+          "alpha": "frames16_alpha/answering/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "倾身解说",
+          "duration_ms": 180,
+          "png": "frames16/answering/09_k5.png",
+          "alpha": "frames16_alpha/answering/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 90,
+          "png": "frames16/answering/10_h5.png",
+          "alpha": "frames16_alpha/answering/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "k6",
+          "label": "手势展开",
+          "duration_ms": 180,
+          "png": "frames16/answering/11_k6.png",
+          "alpha": "frames16_alpha/answering/11_k6.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 95,
+          "png": "frames16/answering/12_h6.png",
+          "alpha": "frames16_alpha/answering/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "收尾微笑",
+          "duration_ms": 200,
+          "png": "frames16/answering/13_k7.png",
+          "alpha": "frames16_alpha/answering/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 100,
+          "png": "frames16/answering/14_h7.png",
+          "alpha": "frames16_alpha/answering/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "回到倾听",
+          "duration_ms": 200,
+          "png": "frames16/answering/15_k8.png",
+          "alpha": "frames16_alpha/answering/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 95,
+          "png": "frames16/answering/16_h8.png",
+          "alpha": "frames16_alpha/answering/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    },
+    {
+      "id": "overwhelmed_16",
+      "base_id": "overwhelmed",
+      "label": "崩溃中 · 16帧稳定版",
+      "en": "Overwhelmed (16f stabilized)",
+      "frame_count": 16,
+      "fps": 6.0,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2670,
+      "sheet_opaque": "sheets/overwhelmed_16_stable_opaque.png",
+      "sheet_alpha": "sheets/overwhelmed_16_stable_alpha.png",
+      "gif": "gif/overwhelmed_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 247.0,
+        "target_head_center_x": 195.5,
+        "max_head_center_jump": 12.8,
+        "face_scale_range": [
+          0.9611,
+          1.0165
+        ],
+        "bottom_scale_range": [
+          0.9752,
+          1.0785
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.084
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          247.0,
+          246.0,
+          248.0,
+          247.0,
+          248.0,
+          248.0,
+          248.0,
+          247.0,
+          248.0,
+          247.0,
+          249.0,
+          249.0,
+          249.0,
+          248.0,
+          250.0,
+          248.0
+        ],
+        "adjacent_mae": [
+          8.63,
+          9.93,
+          6.83,
+          7.23,
+          8.46,
+          9.58,
+          7.0,
+          7.56,
+          7.93,
+          8.45,
+          9.21,
+          11.95,
+          10.82,
+          15.22,
+          18.31
+        ],
+        "report": "interp-experiment/overwhelmed_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "overwhelmed",
+        "sheet_opaque": "sheets/overwhelmed_opaque.png",
+        "sheet_alpha": "sheets/overwhelmed_alpha.png",
+        "gif": "gif/overwhelmed.gif",
+        "total_ms": 1780
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "强撑微笑",
+          "duration_ms": 180,
+          "png": "frames16/overwhelmed/01_k1.png",
+          "alpha": "frames16_alpha/overwhelmed/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 90,
+          "png": "frames16/overwhelmed/02_h1.png",
+          "alpha": "frames16_alpha/overwhelmed/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "笑意僵住",
+          "duration_ms": 180,
+          "png": "frames16/overwhelmed/03_k2.png",
+          "alpha": "frames16_alpha/overwhelmed/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 95,
+          "png": "frames16/overwhelmed/04_h2.png",
+          "alpha": "frames16_alpha/overwhelmed/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "眉眼低垂",
+          "duration_ms": 200,
+          "png": "frames16/overwhelmed/05_k3.png",
+          "alpha": "frames16_alpha/overwhelmed/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 105,
+          "png": "frames16/overwhelmed/06_h3.png",
+          "alpha": "frames16_alpha/overwhelmed/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "闭眼轻叹",
+          "duration_ms": 220,
+          "png": "frames16/overwhelmed/07_k4.png",
+          "alpha": "frames16_alpha/overwhelmed/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 120,
+          "png": "frames16/overwhelmed/08_h4.png",
+          "alpha": "frames16_alpha/overwhelmed/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "手扶额头",
+          "duration_ms": 260,
+          "png": "frames16/overwhelmed/09_k5.png",
+          "alpha": "frames16_alpha/overwhelmed/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 135,
+          "png": "frames16/overwhelmed/10_h5.png",
+          "alpha": "frames16_alpha/overwhelmed/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "k6",
+          "label": "低头疲惫",
+          "duration_ms": 280,
+          "png": "frames16/overwhelmed/11_k6.png",
+          "alpha": "frames16_alpha/overwhelmed/11_k6.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 130,
+          "png": "frames16/overwhelmed/12_h6.png",
+          "alpha": "frames16_alpha/overwhelmed/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "无声叹气",
+          "duration_ms": 240,
+          "png": "frames16/overwhelmed/13_k7.png",
+          "alpha": "frames16_alpha/overwhelmed/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 115,
+          "png": "frames16/overwhelmed/14_h7.png",
+          "alpha": "frames16_alpha/overwhelmed/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "掩面回神",
+          "duration_ms": 220,
+          "png": "frames16/overwhelmed/15_k8.png",
+          "alpha": "frames16_alpha/overwhelmed/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 100,
+          "png": "frames16/overwhelmed/16_h8.png",
+          "alpha": "frames16_alpha/overwhelmed/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    },
+    {
+      "id": "waiting_16",
+      "base_id": "waiting",
+      "label": "等待中 · 16帧稳定版",
+      "en": "Waiting (16f stabilized)",
+      "frame_count": 16,
+      "fps": 6.5,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2460,
+      "sheet_opaque": "sheets/waiting_16_stable_opaque.png",
+      "sheet_alpha": "sheets/waiting_16_stable_alpha.png",
+      "gif": "gif/waiting_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 248.0,
+        "target_head_center_x": 195.0,
+        "max_head_center_jump": 6.95,
+        "face_scale_range": [
+          0.9688,
+          1.0333
+        ],
+        "bottom_scale_range": [
+          0.9307,
+          1.0102
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.106
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          248.0,
+          246.0,
+          248.0,
+          248.0,
+          248.0,
+          247.0,
+          247.0,
+          247.0,
+          247.0,
+          247.0,
+          248.0,
+          248.0,
+          248.0,
+          248.0,
+          248.0,
+          247.0
+        ],
+        "adjacent_mae": [
+          15.82,
+          14.84,
+          3.05,
+          4.25,
+          7.44,
+          7.32,
+          12.51,
+          15.95,
+          1.45,
+          8.57,
+          12.89,
+          13.7,
+          7.38,
+          8.37,
+          8.0
+        ],
+        "report": "interp-experiment/waiting_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "waiting",
+        "sheet_opaque": "sheets/waiting_opaque.png",
+        "sheet_alpha": "sheets/waiting_alpha.png",
+        "gif": "gif/waiting.gif",
+        "total_ms": 1640
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "待机注视",
+          "duration_ms": 200,
+          "png": "frames16/waiting/01_k1.png",
+          "alpha": "frames16_alpha/waiting/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 80,
+          "png": "frames16/waiting/02_h1.png",
+          "alpha": "frames16_alpha/waiting/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "轻眨眨眼",
+          "duration_ms": 120,
+          "png": "frames16/waiting/03_k2.png",
+          "alpha": "frames16_alpha/waiting/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 75,
+          "png": "frames16/waiting/04_h2.png",
+          "alpha": "frames16_alpha/waiting/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "视线左移",
+          "duration_ms": 180,
+          "png": "frames16/waiting/05_k3.png",
+          "alpha": "frames16_alpha/waiting/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 90,
+          "png": "frames16/waiting/06_h3.png",
+          "alpha": "frames16_alpha/waiting/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "视线右移",
+          "duration_ms": 180,
+          "png": "frames16/waiting/07_k4.png",
+          "alpha": "frames16_alpha/waiting/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 100,
+          "png": "frames16/waiting/08_h4.png",
+          "alpha": "frames16_alpha/waiting/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "抬手近颊",
+          "duration_ms": 220,
+          "png": "frames16/waiting/09_k5.png",
+          "alpha": "frames16_alpha/waiting/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 135,
+          "png": "frames16/waiting/10_h5.png",
+          "alpha": "frames16_alpha/waiting/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "k6",
+          "label": "托腮静候",
+          "duration_ms": 320,
+          "png": "frames16/waiting/11_k6.png",
+          "alpha": "frames16_alpha/waiting/11_k6.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 135,
+          "png": "frames16/waiting/12_h6.png",
+          "alpha": "frames16_alpha/waiting/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "轻舒一口气",
+          "duration_ms": 220,
+          "png": "frames16/waiting/13_k7.png",
+          "alpha": "frames16_alpha/waiting/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 105,
+          "png": "frames16/waiting/14_h7.png",
+          "alpha": "frames16_alpha/waiting/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "回到待机",
+          "duration_ms": 200,
+          "png": "frames16/waiting/15_k8.png",
+          "alpha": "frames16_alpha/waiting/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 100,
+          "png": "frames16/waiting/16_h8.png",
+          "alpha": "frames16_alpha/waiting/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    },
+    {
+      "id": "working_16",
+      "base_id": "working",
+      "label": "工作中 · 16帧稳定版",
+      "en": "Working (16f stabilized)",
+      "frame_count": 16,
+      "fps": 8.0,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2010,
+      "sheet_opaque": "sheets/working_16_stable_opaque.png",
+      "sheet_alpha": "sheets/working_16_stable_alpha.png",
+      "gif": "gif/working_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 248.5,
+        "target_head_center_x": 194.8,
+        "max_head_center_jump": 5.94,
+        "face_scale_range": [
+          0.9861,
+          1.0441
+        ],
+        "bottom_scale_range": [
+          0.9009,
+          1.0275
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.097
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          247.0,
+          247.0,
+          249.0,
+          248.0,
+          249.0,
+          248.0,
+          248.0,
+          245.0,
+          248.0,
+          245.0,
+          248.0,
+          248.0,
+          249.0,
+          249.0,
+          250.0,
+          243.0
+        ],
+        "adjacent_mae": [
+          6.13,
+          9.51,
+          2.14,
+          4.31,
+          7.11,
+          7.45,
+          16.3,
+          18.57,
+          10.06,
+          11.34,
+          15.68,
+          14.32,
+          5.11,
+          4.72,
+          12.47
+        ],
+        "report": "interp-experiment/working_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "working",
+        "sheet_opaque": "sheets/working_opaque.png",
+        "sheet_alpha": "sheets/working_alpha.png",
+        "gif": "gif/working.gif",
+        "total_ms": 1340
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "视线落屏",
+          "duration_ms": 160,
+          "png": "frames16/working/01_k1.png",
+          "alpha": "frames16_alpha/working/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 80,
+          "png": "frames16/working/02_h1.png",
+          "alpha": "frames16_alpha/working/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "专注聚焦",
+          "duration_ms": 160,
+          "png": "frames16/working/03_k2.png",
+          "alpha": "frames16_alpha/working/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 80,
+          "png": "frames16/working/04_h2.png",
+          "alpha": "frames16_alpha/working/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "抬手预备",
+          "duration_ms": 160,
+          "png": "frames16/working/05_k3.png",
+          "alpha": "frames16_alpha/working/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 75,
+          "png": "frames16/working/06_h3.png",
+          "alpha": "frames16_alpha/working/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "开始输入",
+          "duration_ms": 140,
+          "png": "frames16/working/07_k4.png",
+          "alpha": "frames16_alpha/working/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 70,
+          "png": "frames16/working/08_h4.png",
+          "alpha": "frames16_alpha/working/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "双手输入",
+          "duration_ms": 140,
+          "png": "frames16/working/09_k5.png",
+          "alpha": "frames16_alpha/working/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 95,
+          "png": "frames16/working/10_h5.png",
+          "alpha": "frames16_alpha/working/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "k6",
+          "label": "短暂停顿",
+          "duration_ms": 240,
+          "png": "frames16/working/11_k6.png",
+          "alpha": "frames16_alpha/working/11_k6.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 105,
+          "png": "frames16/working/12_h6.png",
+          "alpha": "frames16_alpha/working/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "微颔首",
+          "duration_ms": 180,
+          "png": "frames16/working/13_k7.png",
+          "alpha": "frames16_alpha/working/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 85,
+          "png": "frames16/working/14_h7.png",
+          "alpha": "frames16_alpha/working/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "回到专注",
+          "duration_ms": 160,
+          "png": "frames16/working/15_k8.png",
+          "alpha": "frames16_alpha/working/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 80,
+          "png": "frames16/working/16_h8.png",
+          "alpha": "frames16_alpha/working/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    },
+    {
+      "id": "confused_16",
+      "base_id": "confused",
+      "label": "疑惑中 · 16帧稳定版",
+      "en": "Confused (16f stabilized)",
+      "frame_count": 16,
+      "fps": 6.5,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2460,
+      "sheet_opaque": "sheets/confused_16_stable_opaque.png",
+      "sheet_alpha": "sheets/confused_16_stable_alpha.png",
+      "gif": "gif/confused_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 238.0,
+        "target_head_center_x": 200.0,
+        "max_head_center_jump": 7.07,
+        "face_scale_range": [
+          0.952,
+          1.0128
+        ],
+        "bottom_scale_range": [
+          0.9203,
+          1.0248
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.099
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          237.0,
+          235.0,
+          238.0,
+          237.0,
+          239.0,
+          238.0,
+          238.0,
+          238.0,
+          238.0,
+          238.0,
+          238.0,
+          237.0,
+          238.0,
+          238.0,
+          239.0,
+          238.0
+        ],
+        "adjacent_mae": [
+          12.93,
+          14.21,
+          14.73,
+          11.46,
+          5.08,
+          12.7,
+          12.16,
+          5.13,
+          4.76,
+          5.24,
+          4.38,
+          7.38,
+          5.43,
+          3.23,
+          10.2
+        ],
+        "report": "interp-experiment/confused_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "confused",
+        "sheet_opaque": "sheets/confused_opaque.png",
+        "sheet_alpha": "sheets/confused_alpha.png",
+        "gif": "gif/confused.gif",
+        "total_ms": 1640
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "平静正视",
+          "duration_ms": 180,
+          "png": "frames16/confused/01_k1.png",
+          "alpha": "frames16_alpha/confused/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 90,
+          "png": "frames16/confused/02_h1.png",
+          "alpha": "frames16_alpha/confused/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "眉心微蹙",
+          "duration_ms": 180,
+          "png": "frames16/confused/03_k2.png",
+          "alpha": "frames16_alpha/confused/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 95,
+          "png": "frames16/confused/04_h2.png",
+          "alpha": "frames16_alpha/confused/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "歪头思索",
+          "duration_ms": 200,
+          "png": "frames16/confused/05_k3.png",
+          "alpha": "frames16_alpha/confused/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 100,
+          "png": "frames16/confused/06_h3.png",
+          "alpha": "frames16_alpha/confused/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "抿嘴迟疑",
+          "duration_ms": 200,
+          "png": "frames16/confused/07_k4.png",
+          "alpha": "frames16_alpha/confused/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 105,
+          "png": "frames16/confused/08_h4.png",
+          "alpha": "frames16_alpha/confused/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "手抵下颌",
+          "duration_ms": 220,
+          "png": "frames16/confused/09_k5.png",
+          "alpha": "frames16_alpha/confused/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 120,
+          "png": "frames16/confused/10_h5.png",
+          "alpha": "frames16_alpha/confused/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "k6",
+          "label": "目光上扬",
+          "duration_ms": 260,
+          "png": "frames16/confused/11_k6.png",
+          "alpha": "frames16_alpha/confused/11_k6.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 120,
+          "png": "frames16/confused/12_h6.png",
+          "alpha": "frames16_alpha/confused/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "更显不解",
+          "duration_ms": 220,
+          "png": "frames16/confused/13_k7.png",
+          "alpha": "frames16_alpha/confused/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 100,
+          "png": "frames16/confused/14_h7.png",
+          "alpha": "frames16_alpha/confused/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "轻眨回神",
+          "duration_ms": 180,
+          "png": "frames16/confused/15_k8.png",
+          "alpha": "frames16_alpha/confused/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 90,
+          "png": "frames16/confused/16_h8.png",
+          "alpha": "frames16_alpha/confused/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    },
+    {
+      "id": "apologizing_16",
+      "base_id": "apologizing",
+      "label": "抱歉ing · 16帧稳定版",
+      "en": "Apologizing (16f stabilized)",
+      "frame_count": 16,
+      "fps": 6.4,
+      "loop": true,
+      "recommended_playback": "loop",
+      "total_ms": 2500,
+      "sheet_opaque": "sheets/apologizing_16_stable_opaque.png",
+      "sheet_alpha": "sheets/apologizing_16_stable_alpha.png",
+      "gif": "gif/apologizing_16_stable.gif",
+      "stabilization": {
+        "required": true,
+        "method": "piecewise-uniform(head) + bottom-affine + foreground color match",
+        "method_version": "v4-piecewise-uniform",
+        "target_head_width": 240.0,
+        "target_head_center_x": 199.0,
+        "max_head_center_jump": 6.22,
+        "face_scale_range": [
+          0.9717,
+          1.0169
+        ],
+        "bottom_scale_range": [
+          0.9515,
+          1.0507
+        ],
+        "lighting_match": {
+          "reference_frame": 1,
+          "max_gain_deviation": 0.065
+        },
+        "target_top": 62.0,
+        "target_bottom": 363.0,
+        "body_bottoms": [
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0,
+          363.0
+        ],
+        "head_widths": [
+          240.0,
+          240.0,
+          241.0,
+          241.0,
+          241.0,
+          241.0,
+          241.0,
+          238.0,
+          240.0,
+          240.0,
+          239.0,
+          241.0,
+          240.0,
+          240.0,
+          241.0,
+          240.0
+        ],
+        "adjacent_mae": [
+          1.68,
+          4.28,
+          4.59,
+          6.36,
+          2.98,
+          5.9,
+          11.04,
+          7.5,
+          10.75,
+          10.58,
+          12.13,
+          13.58,
+          9.41,
+          12.29,
+          10.56
+        ],
+        "report": "interp-experiment/apologizing_16_stable_v4_report.json"
+      },
+      "source_8f": {
+        "id": "apologizing",
+        "sheet_opaque": "sheets/apologizing_opaque.png",
+        "sheet_alpha": "sheets/apologizing_alpha.png",
+        "gif": "gif/apologizing.gif",
+        "total_ms": 1780
+      },
+      "frames": [
+        {
+          "index": 1,
+          "id": "k1",
+          "label": "礼貌浅笑",
+          "duration_ms": 180,
+          "png": "frames16/apologizing/01_k1.png",
+          "alpha": "frames16_alpha/apologizing/01_k1.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 2,
+          "id": "h1",
+          "label": "过渡 1→2",
+          "duration_ms": 90,
+          "png": "frames16/apologizing/02_h1.png",
+          "alpha": "frames16_alpha/apologizing/02_h1.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 3,
+          "id": "k2",
+          "label": "笑意收起",
+          "duration_ms": 180,
+          "png": "frames16/apologizing/03_k2.png",
+          "alpha": "frames16_alpha/apologizing/03_k2.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 4,
+          "id": "h2",
+          "label": "过渡 2→3",
+          "duration_ms": 100,
+          "png": "frames16/apologizing/04_h2.png",
+          "alpha": "frames16_alpha/apologizing/04_h2.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 5,
+          "id": "k3",
+          "label": "垂眸",
+          "duration_ms": 220,
+          "png": "frames16/apologizing/05_k3.png",
+          "alpha": "frames16_alpha/apologizing/05_k3.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 6,
+          "id": "h3",
+          "label": "过渡 3→4",
+          "duration_ms": 110,
+          "png": "frames16/apologizing/06_h3.png",
+          "alpha": "frames16_alpha/apologizing/06_h3.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 7,
+          "id": "k4",
+          "label": "微低头",
+          "duration_ms": 220,
+          "png": "frames16/apologizing/07_k4.png",
+          "alpha": "frames16_alpha/apologizing/07_k4.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 8,
+          "id": "h4",
+          "label": "过渡 4→5",
+          "duration_ms": 120,
+          "png": "frames16/apologizing/08_h4.png",
+          "alpha": "frames16_alpha/apologizing/08_h4.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 9,
+          "id": "k5",
+          "label": "手抚胸前",
+          "duration_ms": 260,
+          "png": "frames16/apologizing/09_k5.png",
+          "alpha": "frames16_alpha/apologizing/09_k5.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 10,
+          "id": "h5",
+          "label": "过渡 5→6",
+          "duration_ms": 140,
+          "png": "frames16/apologizing/10_h5.png",
+          "alpha": "frames16_alpha/apologizing/10_h5.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 11,
+          "id": "r11",
+          "label": "R11 重插值 5→6（手抚胸）",
+          "duration_ms": 130,
+          "png": "frames16/apologizing/11_r11.png",
+          "alpha": "frames16_alpha/apologizing/11_r11.png",
+          "kind": "reinterpolated"
+        },
+        {
+          "index": 12,
+          "id": "h6",
+          "label": "过渡 6→7",
+          "duration_ms": 130,
+          "png": "frames16/apologizing/12_h6.png",
+          "alpha": "frames16_alpha/apologizing/12_h6.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 13,
+          "id": "k7",
+          "label": "抬眼试探",
+          "duration_ms": 220,
+          "png": "frames16/apologizing/13_k7.png",
+          "alpha": "frames16_alpha/apologizing/13_k7.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 14,
+          "id": "h7",
+          "label": "过渡 7→8",
+          "duration_ms": 105,
+          "png": "frames16/apologizing/14_h7.png",
+          "alpha": "frames16_alpha/apologizing/14_h7.png",
+          "kind": "interpolated"
+        },
+        {
+          "index": 15,
+          "id": "k8",
+          "label": "歉意浅笑",
+          "duration_ms": 200,
+          "png": "frames16/apologizing/15_k8.png",
+          "alpha": "frames16_alpha/apologizing/15_k8.png",
+          "kind": "keyframe"
+        },
+        {
+          "index": 16,
+          "id": "h8",
+          "label": "过渡 8→1",
+          "duration_ms": 95,
+          "png": "frames16/apologizing/16_h8.png",
+          "alpha": "frames16_alpha/apologizing/16_h8.png",
+          "kind": "interpolated"
+        }
+      ]
+    }
+  ],
+  "interpolation": {
+    "required_method": "stabilized",
+    "note": "所有 8→16 / 8→32 插值必须先做 v4 稳定化：颈部以上等比变换避免人脸拉伸，颈部以下独立纵向缩放保证底部填满，前景逐通道光影匹配到主题首帧。未稳定化的插值帧不得进入主包。",
+    "reference_script": "interp-experiment/build16_stable_v4.py",
+    "approved_sets": [
+      "answering_16",
+      "overwhelmed_16",
+      "waiting_16",
+      "working_16",
+      "confused_16",
+      "apologizing_16"
+    ]
+  }
+}
