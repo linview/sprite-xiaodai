@@ -1,0 +1,13 @@
+# 当前构建输出（由 tools/release.py 生成，可随时重建，不入库）
+dist/
+
+# 已归档的发布包：releases/ 要入库，随版本一起留档
+*.zip
+!releases/**/*.zip
+
+# 系统 / 编辑器杂项
+.DS_Store
+__pycache__/
+*.pyc
+*.tmp
+.tmp-*/

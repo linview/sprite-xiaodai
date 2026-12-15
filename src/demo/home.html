@@ -1,0 +1,304 @@
+<section id="view-home" class="view">
+  <!-- ============ Hero ============ -->
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><i></i>零依赖 · 单文件 xiaodai.js · 6 情绪 × 16 帧</div>
+      <h1>让问答 AI 的回应<br><em>有呼吸、有顿挫、有活人感</em></h1>
+      <p class="lead">同一角色、6 种情绪、每组 16 帧稳定版素材。不再固定顺序循环——用 46 条动作短语随机编排，逐帧连续不跳帧；眨眼偷看稍纵即逝，由衷赞许和道歉多留一拍。</p>
+      <div class="cta">
+        <a class="btn-lg primary" href="#/bot">进入 Reaction Bot 演示 →</a>
+        <a class="btn-lg ghost" href="#quickstart">三行接入</a>
+      </div>
+      <dl class="stats">
+        <div><dt>6</dt><dd>情绪主题</dd></div>
+        <div><dt>16</dt><dd>帧 / 每组稳定版</dd></div>
+        <div><dt>46</dt><dd>条动作短语</dd></div>
+        <div><dt>0</dt><dd>第三方依赖</dd></div>
+      </dl>
+    </div>
+
+    <div class="stage-card">
+      <div class="stage-top">
+        <span class="dot"></span><b>实时运行中</b><span>· XiaodaiReactionBot</span>
+        <span class="spacer"></span>
+        <span class="badge normal" id="heroBadge">正常节奏 ×1.00</span>
+      </div>
+      <div class="hero-stage"><div id="heroStage"></div></div>
+      <div class="hero-pills" id="heroPills"></div>
+      <div class="readout">
+        <span>当前短语</span><b id="heroPhrase">—</b>
+        <span>当前帧</span><b id="heroFrame">—</b>
+        <span>帧路径</span><b id="heroPath">—</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 情绪图鉴 ============ -->
+  <div class="section" id="emotions">
+    <div class="section-head">
+      <div class="tag">Emotions</div>
+      <h2>六种情绪，每种都有自己的呼吸节奏</h2>
+      <p>每组 16 帧 = 8 个关键动作 + 8 张插值过渡帧。下方色条是该主题 8 个关键拍的顿挫标注：蓝色是稍纵即逝的微表情，琥珀色是需要被确认的状态。</p>
+    </div>
+    <div class="emo-grid" id="emoGrid"></div>
+    <div class="emo-legend">
+      <span><i style="background:#0ea5e9"></i>micro 微表情 ×0.5~0.8</span>
+      <span><i style="background:#f59e0b"></i>confirm 确认状态 ×1.25~2.0</span>
+      <span><i style="background:#e6ebf5"></i>normal 正常节奏 ×1.0</span>
+    </div>
+  </div>
+
+  <!-- ============ 核心能力 ============ -->
+  <div class="section" id="capabilities">
+    <div class="section-head">
+      <div class="tag">Capabilities</div>
+      <h2>随机，但不乱；流畅，但不机械</h2>
+      <p>随机性只作用在「选哪条短语、走哪个方向、停多久」上；帧与帧之间永远相邻，所以怎么组合都不会跳帧。</p>
+    </div>
+    <div class="cap-grid">
+      <div class="cap-card">
+        <svg viewBox="0 0 360 120" role="img" aria-label="关键帧短语展开为随机路径示意">
+          <g fill="none" stroke="#2f6bff" stroke-width="2" stroke-linecap="round">
+            <path d="M30 61 Q70 14 110 61"/>
+            <path d="M110 61 Q130 30 150 61"/>
+            <path d="M150 61 Q130 92 110 61" stroke-dasharray="4 4"/>
+            <path d="M110 61 Q70 108 30 61" stroke-dasharray="4 4"/>
+          </g>
+          <g font-size="10" text-anchor="middle" fill="#6d7890" font-family="ui-monospace,Menlo,monospace">
+            <g fill="#fff" stroke="#c8d4ee" stroke-width="1.5">
+              <circle cx="30" cy="70" r="9"/><circle cx="70" cy="70" r="9"/><circle cx="150" cy="70" r="9"/>
+              <circle cx="190" cy="70" r="9"/><circle cx="230" cy="70" r="9"/><circle cx="270" cy="70" r="9"/><circle cx="310" cy="70" r="9"/>
+            </g>
+            <g fill="#2f6bff" stroke="#2f6bff" stroke-width="1.5">
+              <circle cx="30" cy="70" r="9"/><circle cx="110" cy="70" r="9"/><circle cx="150" cy="70" r="9"/>
+            </g>
+            <g fill="#fff" font-size="8.5">
+              <text x="30" y="73">0</text><text x="110" y="73">2</text><text x="150" y="73">3</text>
+            </g>
+            <text x="30" y="95">k1</text><text x="70" y="95">k2</text><text x="110" y="95">k3</text><text x="150" y="95">k4</text>
+            <text x="190" y="95">k5</text><text x="230" y="95">k6</text><text x="270" y="95">k7</text><text x="310" y="95">k8</text>
+            <text x="180" y="18" fill="#131a2b" font-size="11" font-family="inherit">短语 keys: [0, 2, 3, 2, 0]</text>
+          </g>
+        </svg>
+        <h3>随机动作短语编排</h3>
+        <p>每种情绪有 <code>ambient</code>（空闲微动作）与 <code>reaction</code>（消息触发）两套短语池，共 46 条，按权重抽取并避免连续重复。短语只写关键帧编号，运行时再展开成逐帧路径。</p>
+      </div>
+
+      <div class="cap-card">
+        <svg viewBox="0 0 360 120" role="img" aria-label="16 帧中关键帧与插值帧交替，相邻帧索引差不超过 1">
+          <g>
+            <g fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.2">
+              <rect x="12" y="38" width="18" height="40" rx="4"/><rect x="54" y="38" width="18" height="40" rx="4"/>
+              <rect x="96" y="38" width="18" height="40" rx="4"/><rect x="138" y="38" width="18" height="40" rx="4"/>
+              <rect x="180" y="38" width="18" height="40" rx="4"/><rect x="222" y="38" width="18" height="40" rx="4"/>
+              <rect x="264" y="38" width="18" height="40" rx="4"/><rect x="306" y="38" width="18" height="40" rx="4"/>
+            </g>
+            <g fill="#fff" stroke="#9fb4e6" stroke-width="1.2" stroke-dasharray="3 3">
+              <rect x="33" y="38" width="18" height="40" rx="4"/><rect x="75" y="38" width="18" height="40" rx="4"/>
+              <rect x="117" y="38" width="18" height="40" rx="4"/><rect x="159" y="38" width="18" height="40" rx="4"/>
+              <rect x="201" y="38" width="18" height="40" rx="4"/><rect x="243" y="38" width="18" height="40" rx="4"/>
+              <rect x="285" y="38" width="18" height="40" rx="4"/><rect x="327" y="38" width="18" height="40" rx="4"/>
+            </g>
+            <g font-size="9" text-anchor="middle" fill="#131a2b" font-family="ui-monospace,Menlo,monospace">
+              <text x="21" y="62">k1</text><text x="63" y="62">k2</text><text x="105" y="62">k3</text><text x="147" y="62">k4</text>
+              <text x="189" y="62">k5</text><text x="231" y="62">k6</text><text x="273" y="62">k7</text><text x="315" y="62">k8</text>
+            </g>
+            <g font-size="9" text-anchor="middle" fill="#6d7890" font-family="ui-monospace,Menlo,monospace">
+              <text x="42" y="62">h1</text><text x="84" y="62">h2</text><text x="126" y="62">h3</text><text x="168" y="62">h4</text>
+              <text x="210" y="62">h5</text><text x="252" y="62">h6</text><text x="294" y="62">h7</text><text x="336" y="62">h8</text>
+            </g>
+            <path d="M336 34 Q348 18 320 18 L40 18 Q12 18 21 34" fill="none" stroke="#2f6bff" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="180" y="14" text-anchor="middle" font-size="10.5" fill="#131a2b">相邻帧索引差 ≤ 1 · 16 ↔ 1 可环接</text>
+            <text x="180" y="100" text-anchor="middle" font-size="10" fill="#6d7890">实心 = 关键帧（原始动作）　虚线 = 插值帧（过渡）</text>
+          </g>
+        </svg>
+        <h3>逐帧连续，永不跳帧</h3>
+        <p>16 帧里关键帧与插值帧交错排布，展开算法保证相邻两帧索引差永远 ≤ 1（含 16↔1 环接）。任何两条短语拼接、任何时刻切换主题，都不会出现跳变。</p>
+      </div>
+
+      <div class="cap-card">
+        <svg viewBox="0 0 360 120" role="img" aria-label="微表情压缩、确认状态延长的帧间隔示意">
+          <line x1="14" y1="60" x2="346" y2="60" stroke="#c8d4ee" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="348" y="63" text-anchor="end" font-size="9.5" fill="#6d7890">×1.0</text>
+          <g>
+            <rect x="22" y="60" width="26" height="40" rx="5" fill="#dfe5f0"/>
+            <rect x="62" y="78" width="26" height="22" rx="5" fill="#0ea5e9"/>
+            <rect x="102" y="78" width="26" height="22" rx="5" fill="#0ea5e9"/>
+            <rect x="142" y="78" width="26" height="22" rx="5" fill="#0ea5e9"/>
+            <rect x="182" y="60" width="26" height="40" rx="5" fill="#dfe5f0"/>
+            <rect x="222" y="60" width="26" height="40" rx="5" fill="#dfe5f0"/>
+            <rect x="262" y="30" width="26" height="70" rx="5" fill="#f59e0b"/>
+            <rect x="302" y="60" width="26" height="40" rx="5" fill="#dfe5f0"/>
+          </g>
+          <g font-size="9.5" text-anchor="middle" fill="#6d7890" font-family="ui-monospace,Menlo,monospace">
+            <text x="35" y="114">拍1</text><text x="75" y="114">拍2</text><text x="115" y="114">拍3</text><text x="155" y="114">拍4</text>
+            <text x="195" y="114">拍5</text><text x="235" y="114">拍6</text><text x="275" y="114">拍7</text><text x="315" y="114">拍8</text>
+          </g>
+          <text x="115" y="72" text-anchor="middle" font-size="9.5" fill="#0369a1">微表情 ×0.5~0.8</text>
+          <text x="275" y="24" text-anchor="middle" font-size="9.5" fill="#b45309">确认状态 ×1.25~2.0</text>
+        </svg>
+        <h3>情绪顿挫感</h3>
+        <p>给每组 8 个关键拍标注语义：<code>micro</code>（眨眼、偷看、微颔首）把帧间隔压到 ×0.5~0.8，<code>confirm</code>（由衷赞许、衷心道歉、叹气无奈）拉到 ×1.25~2.0。只改时长、不改帧序。</p>
+      </div>
+
+      <div class="cap-card">
+        <svg viewBox="0 0 360 120" role="img" aria-label="消息识别情绪并在关键帧边界安全切换">
+          <g font-size="10.5" text-anchor="middle" fill="#131a2b">
+            <rect x="10" y="26" width="70" height="30" rx="8" fill="#eaf0ff" stroke="#c8d4ee"/>
+            <text x="45" y="45">用户消息</text>
+            <rect x="102" y="26" width="76" height="30" rx="8" fill="#fff" stroke="#c8d4ee"/>
+            <text x="140" y="45">情绪识别</text>
+            <rect x="200" y="26" width="76" height="30" rx="8" fill="#fff" stroke="#c8d4ee"/>
+            <text x="238" y="45">等待关键帧</text>
+            <rect x="298" y="26" width="52" height="30" rx="8" fill="#2f6bff"/>
+            <text x="324" y="45" fill="#fff">切换</text>
+          </g>
+          <g stroke="#2f6bff" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <path d="M82 41 L98 41"/><path d="M180 41 L196 41"/><path d="M278 41 L294 41"/>
+          </g>
+          <g>
+            <rect x="60" y="76" width="34" height="26" rx="5" fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.2"/>
+            <rect x="102" y="76" width="34" height="26" rx="5" fill="#fff" stroke="#9fb4e6" stroke-dasharray="3 3" stroke-width="1.2"/>
+            <rect x="144" y="76" width="34" height="26" rx="5" fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.2"/>
+            <rect x="186" y="76" width="34" height="26" rx="5" fill="#fff" stroke="#9fb4e6" stroke-dasharray="3 3" stroke-width="1.2"/>
+            <rect x="228" y="76" width="34" height="26" rx="5" fill="#2f6bff" stroke="#2f6bff" stroke-width="1.2"/>
+            <g font-size="9" text-anchor="middle" fill="#131a2b" font-family="ui-monospace,Menlo,monospace">
+              <text x="77" y="93">k3</text><text x="119" y="93">h3</text><text x="161" y="93">k4</text><text x="203" y="93">h4</text>
+              <text x="245" y="93" fill="#fff">k5</text>
+            </g>
+            <circle cx="119" cy="70" r="4" fill="#f59e0b"/>
+            <text x="119" y="63" text-anchor="middle" font-size="9" fill="#b45309">请求到达</text>
+            <path d="M128 70 L236 70" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="300" y="93" font-size="9.5" fill="#6d7890" text-anchor="middle">在关键帧切换</text>
+          </g>
+        </svg>
+        <h3>情绪识别 + 安全边界切换</h3>
+        <p>内置中英文规则把一句话映射到 6 种情绪，可用 <code>persona.classifier</code> 换成自己的模型。请求到达时若正处在插值帧，会排队等到最近的关键帧再切换，避免半途硬切。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快速开始 ============ -->
+  <div class="section" id="quickstart">
+    <div class="section-head">
+      <div class="tag">Quick start</div>
+      <h2>三行接入</h2>
+      <p>一个 <code>xiaodai.js</code>（已内联资源清单），一个 320×364 的容器，剩下就是调用 API。素材路径相对页面，放到 CDN 时传 <code>basePath</code> 即可。</p>
+    </div>
+    <div class="qs-grid">
+      <ol class="steps">
+        <li><b>引入脚本</b><br><code>&lt;script src="xiaodai.js"&gt;&lt;/script&gt;</code>，无需任何构建工具或依赖。</li>
+        <li><b>放一个容器</b><br><code>&lt;div id="avatar"&gt;&lt;/div&gt;</code>，尺寸会被组件自动设为 320×364，可用 CSS 缩放。</li>
+        <li><b>创建 Reaction Bot</b><br><code>new XiaodaiReactionBot(el, { theme, liveliness, seed })</code>，它会自己开始播放空闲微动作。</li>
+        <li><b>接上业务事件</b><br>用户消息用 <code>reactToMessage(text)</code>；模型开始输出、调用工具、出错、空闲时用 <code>request({ emotion })</code> 平滑切换。</li>
+      </ol>
+      <div>
+        <div class="code-card">
+          <div class="bar"><i></i><i></i><i></i><span>index.html</span><button class="copy" id="copyCode">复制</button></div>
+<pre id="codeSample"><span class="c">&lt;!-- 1. 单文件、零依赖 --&gt;</span>
+&lt;script src="xiaodai.js"&gt;&lt;/script&gt;
+
+<span class="c">&lt;!-- 2. 舞台容器 --&gt;</span>
+&lt;div id="avatar"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  <span class="c">// 3. 创建 bot：它会自动开始播放空闲微动作</span>
+  <span class="k">const</span> bot = <span class="k">new</span> XiaodaiReactionBot(document.getElementById(<span class="s">'avatar'</span>), {
+    theme: <span class="s">'answering'</span>,   <span class="c">// 初始情绪</span>
+    liveliness: 0.7,        <span class="c">// 活跃度 0~1</span>
+    seed: 20261212          <span class="c">// 同种子可复现同一套编排</span>
+  });
+
+  <span class="c">// 4. 接业务事件</span>
+  bot.reactToMessage(<span class="s">'这是什么意思？'</span>);   <span class="c">// 识别情绪 → 播放 reaction</span>
+  bot.request({ emotion: <span class="s">'working'</span> });     <span class="c">// 模型在干活</span>
+  bot.request({ emotion: <span class="s">'apologizing'</span> }); <span class="c">// 出错了</span>
+  bot.request({ emotion: <span class="s">'waiting'</span>, kind: <span class="s">'ambient'</span> });
+
+  <span class="c">// 5. 可选：调顿挫感</span>
+  bot.setCadence({ micro: [0.5, 0.8], confirm: [1.25, 2.0] });
+&lt;/script&gt;</pre>
+        </div>
+        <p class="note">页面不可见时调用 <code>bot.pause()</code> 省电；想换透明/浅底图层用 <code>bot.setLayer('alpha' | 'opaque')</code>。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ API 速览 ============ -->
+  <div class="section" id="api">
+    <div class="section-head">
+      <div class="tag">API</div>
+      <h2>API 速览</h2>
+      <p>完整参数、事件载荷、46 条短语轨迹与随机机制见使用文档；<code>Planner</code> 里的纯函数可以在 Node 里直接单测。</p>
+    </div>
+    <div class="api-grid">
+      <div class="api-card">
+        <h3>构造参数</h3>
+        <table>
+          <thead><tr><th>选项</th><th>默认</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>theme</td><td>'answering'</td><td>初始情绪，6 个基础主题之一</td></tr>
+            <tr><td>liveliness</td><td>0.65</td><td>活跃度 0~1：时长抖动、关键帧停留、停顿概率</td></tr>
+            <tr><td>speed</td><td>1</td><td>速度倍率，钳制 0.25~3</td></tr>
+            <tr><td>seed</td><td>20261212</td><td>随机种子，同种子可复现</td></tr>
+            <tr><td>layer</td><td>'alpha'</td><td>透明底 / 浅底</td></tr>
+            <tr><td>basePath</td><td>'./'</td><td>素材路径前缀（CDN 场景）</td></tr>
+            <tr><td>persona</td><td>null</td><td>人设：短语偏好、情绪识别、顿挫配置</td></tr>
+          </tbody>
+        </table>
+        <div class="api-more"><a href="docs/使用文档.md">查看全部构造参数与事件 →</a></div>
+      </div>
+      <div class="api-card">
+        <h3>常用方法</h3>
+        <table>
+          <thead><tr><th>方法</th><th>返回</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>reactToMessage(text)</td><td>{emotion,…}</td><td>识别情绪并播放 reaction 短语</td></tr>
+            <tr><td>request(spec)</td><td>event</td><td>安全边界请求：等关键帧再切主题/动作</td></tr>
+            <tr><td>playPhrase(name)</td><td>event</td><td>手动播放池内短语</td></tr>
+            <tr><td>setEmotion(id)</td><td>bot</td><td>立即切换主题（可能跳一下）</td></tr>
+            <tr><td>setCadence(cfg)</td><td>bot</td><td>顿挫感：micro / confirm / intentBoost</td></tr>
+            <tr><td>setPersona(p)</td><td>bot</td><td>合并人设，短语偏好与识别规则</td></tr>
+            <tr><td>getState()</td><td>snapshot</td><td>当前情绪、帧、短语、顿挫配置</td></tr>
+            <tr><td>on(evt, fn)</td><td>bot</td><td>事件：frame / phrase / reaction / cadence / emotion</td></tr>
+          </tbody>
+        </table>
+        <div class="api-more"><a href="#/bot">在演示页里逐个试 →</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 文档 ============ -->
+  <div class="section" id="docs">
+    <div class="section-head">
+      <div class="tag">Docs</div>
+      <h2>三类文档</h2>
+      <p>给不同读者准备的三份材料：持续迭代看开发文档，集成接入看使用文档，想听故事看研发过程纪实。</p>
+    </div>
+    <div class="doc-grid">
+      <a class="doc-card" href="docs/使用文档.md">
+        <div class="ico">集</div>
+        <h3>使用文档</h3>
+        <p>面向外部应用者：引入方式、API 参考、事件与埋点、集成示例、FAQ。</p>
+        <span>docs/使用文档.md →</span>
+      </a>
+      <a class="doc-card" href="docs/开发文档.md">
+        <div class="ico">研</div>
+        <h3>开发文档</h3>
+        <p>面向程序员与 AI：架构、数据模型、帧位与顿挫算法、构建链路、校验清单、迭代指南。</p>
+        <span>docs/开发文档.md →</span>
+      </a>
+      <a class="doc-card" href="docs/研发过程纪实.md">
+        <div class="ico">记</div>
+        <h3>研发过程纪实</h3>
+        <p>面向读者：12 轮迭代的得意与翻车现场、每轮的问题定位与改进思路，图文并茂。</p>
+        <span>docs/研发过程纪实.md →</span>
+      </a>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>附：包内同时保留了 8 帧原版素材与 <code>XiaodaiAgent.setVariant(baseId, 8 | 16)</code>，仅用于对照与降级；Reaction Bot 固定使用 16 帧稳定版。</p>
+    <p>角色与素材来源：<code>magic-xiaodai.png</code> · 全部帧由同一角色生成并经 v4 稳定化处理 · 详见 <a href="docs/开发文档.md">开发文档</a></p>
+  </footer>
+</section>
