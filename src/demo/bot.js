@@ -20,7 +20,7 @@ window.__botView = (function () {
     bot = new Bot($('stage'), {
       theme: (opts && opts.emotion) || 'answering',
       liveliness: 0.65,
-      speed: 1,
+      speed: 0.3,
       seed: 20261212
     });
     api.bot = bot;

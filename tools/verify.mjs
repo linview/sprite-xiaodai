@@ -155,19 +155,27 @@ check('字符串 seed 走哈希且稳定', P.makeRng('abc')() === P.makeRng('abc
 section('8. bot 真实运行（2 秒）');
 const frames = [];
 const phrases = [];
+const emotionEvents = [];
 let cadenceEvents = 0;
 const bot = new XiaodaiReactionBot(fakeEl(), { theme: 'answering', liveliness: 0.8, seed: 42, autoplay: true });
 bot.on('frame', (e) => frames.push(e.index - 1));
 bot.on('phrase', (e) => phrases.push(e.name));
+bot.on('emotion', (e) => emotionEvents.push(e));
 bot.on('cadence', () => { cadenceEvents++; });
 bot.reactToMessage('这是什么意思？');
 await new Promise((r) => setTimeout(r, 2000));
+const stFinal = bot.getState();
 bot.destroy();
 check('运行期间产生了帧与短语', frames.length > 3 && phrases.length > 0, `frames=${frames.length} phrases=${phrases.length}`);
 check('运行期间相邻帧差 ≤ 1（含 16↔1）', adjacent(frames), frames.join(','));
 check('运行期间发出了 cadence 事件', cadenceEvents > 0, String(cadenceEvents));
 check('getState() 快照字段完整',
-  ['emotion', 'theme', 'frameIndex', 'playing', 'speed', 'liveliness', 'cadence'].every((k) => k in bot.getState()));
+  ['emotion', 'theme', 'frameIndex', 'playing', 'speed', 'liveliness', 'cadence'].every((k) => k in stFinal));
+/* issue #1 回归:reactToMessage 命中后主题必须真的切换落地,不能只改 baseId 不切主题 */
+check('reactToMessage 命中后主题切换为识别情绪 (confused_16)',
+  stFinal.theme === 'confused_16' && stFinal.emotion === 'confused', JSON.stringify(stFinal));
+check('主题切换发出了 emotion 事件',
+  emotionEvents.some((e) => e.theme === 'confused_16'), JSON.stringify(emotionEvents));
 
 console.log(`\n${failed === 0 ? 'ALL PASS' : 'FAILED'}  passed=${passed} failed=${failed}`);
 process.exit(failed === 0 ? 0 : 1);
