@@ -620,7 +620,9 @@
     if (!this.playing) this.start();
 
     var base = baseOf(spec.emotion || this.baseId);
-    if (PHRASES[base]) this.baseId = base;
+    /* baseId 不在此处提前改写:真正切主题的是 _applyPending() 里对 baseId 的对比,
+       提前改会让该对比恒 false,setEmotion 永不执行(issue #1)。baseId 的更新交给
+       setEmotion() 在关键帧落地时写入;request() 内部一律用局部 base。 */
     var kind = spec.kind || 'reaction';
     var phrase = normalizePhrase(base, spec.phrase, kind);
     if (!phrase && kind !== 'ambient') {
