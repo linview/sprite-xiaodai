@@ -881,7 +881,7 @@
 
     var base = baseOf(spec.emotion || this.baseId);
     /* baseId 不在此处提前改写:真正切主题的是 _applyPending() 里对 baseId 的对比,
-       提前改会让该对比恒 false,setEmotion 永不执行(issue #1)。baseId 的更新交给
+       提前改会让该对比恒 false,setEmotion 永不执行(issue #1/#2)。baseId 的更新交给
        setEmotion() 在关键帧落地时写入;request() 内部一律用局部 base。 */
     var kind = spec.kind || 'reaction';
     var phrase = normalizePhrase(base, spec.phrase, kind);
@@ -931,10 +931,15 @@
 
   XiaodaiReactionBot.prototype.playPhrase = function (name, opts) {
     opts = opts || {};
-    var phrase = findPhrase(this.baseId, name, opts.kind);
+    /* baseId 只代表「已生效主题」。反馈联动常在同 tick 内先 request({emotion}) 再
+       playPhrase 该情绪的反应短语(如 warm_approve/sorry_brief):此时切换尚未落地,
+       得按 pending 的目标情绪找短语,否则会按旧主题抛「未知动作短语」,且切换请求
+       被本次 playPhrase 覆盖后 emotion 也一并带走,保证主题与动作一致落地(issue #2)。 */
+    var base = (this.pending && this.pending.emotion) || this.baseId;
+    var phrase = findPhrase(base, name, opts.kind);
     if (!phrase) throw new Error('XiaodaiReactionBot: 未知动作短语 ' + name);
     return this.request({
-      emotion: this.baseId,
+      emotion: base,
       phrase: phrase,
       kind: opts.kind || 'manual',
       source: 'api'

@@ -177,5 +177,49 @@ check('reactToMessage 命中后主题切换为识别情绪 (confused_16)',
 check('主题切换发出了 emotion 事件',
   emotionEvents.some((e) => e.theme === 'confused_16'), JSON.stringify(emotionEvents));
 
+section('9. 主题切换排队（issue #2 回归）');
+/* 判据 2:同 tick 连写 request(A) → request(B),单槽位 pending 被覆盖,最终只生效 B。
+   在奇数插值帧显示的瞬间(frame 回调内,帧位不会再被同步推进)双写,精确复现
+   「双写 pending」窗口:两次 request 都只排队不落地。 */
+const bot2 = new XiaodaiReactionBot(fakeEl(), { theme: 'waiting', seed: 7, autoplay: true });
+const em2 = [];
+bot2.on('emotion', (e) => em2.push(e.theme));
+let doubled = false;
+await new Promise((resolve) => {
+  const bail = setTimeout(resolve, 3000);
+  bot2.on('frame', (e) => {
+    if (!doubled && (e.index - 1) % 2 === 1) {
+      doubled = true;
+      clearTimeout(bail);
+      bot2.request({ emotion: 'confused' });
+      bot2.request({ emotion: 'overwhelmed' });
+      resolve();
+    }
+  });
+});
+await new Promise((r) => setTimeout(r, 2000));
+const st2 = bot2.getState();
+check('同 tick 连写 request 最终生效最后一个 (overwhelmed_16)',
+  st2.theme === 'overwhelmed_16' && st2.emotion === 'overwhelmed', JSON.stringify(st2));
+check('被覆盖的 pending 不产生中间主题切换',
+  !em2.includes('confused_16'), JSON.stringify(em2));
+bot2.destroy();
+
+/* 判据 3:反馈联动——同 tick 内先 request 切情绪再 playPhrase 该情绪的反应短语,
+   主题与动作必须一致落地,不允许抛「未知动作短语」或播旧主题的画面。 */
+const bot3 = new XiaodaiReactionBot(fakeEl(), { theme: 'waiting', seed: 9, autoplay: true });
+const em3 = [];
+const phrases3 = [];
+bot3.on('emotion', (e) => em3.push(e.theme));
+bot3.on('phrase', (e) => phrases3.push(e.name));
+bot3.request({ emotion: 'answering' });
+bot3.playPhrase('warm_approve');
+await new Promise((r) => setTimeout(r, 2000));
+const st3 = bot3.getState();
+check('反馈联动:playPhrase(warm_approve) 随主题切到 answering_16 且播出',
+  st3.theme === 'answering_16' && st3.emotion === 'answering' && phrases3.includes('warm_approve'),
+  JSON.stringify({ theme: st3.theme, emotion: st3.emotion, phrases: phrases3, emotions: em3 }));
+bot3.destroy();
+
 console.log(`\n${failed === 0 ? 'ALL PASS' : 'FAILED'}  passed=${passed} failed=${failed}`);
 process.exit(failed === 0 ? 0 : 1);

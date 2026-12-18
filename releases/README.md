@@ -64,7 +64,7 @@ PNG 对 photographic 内容几乎压不动，WebP 能压到约 1/6.8。交付时
 ## 重新生成
 
 ```bash
-# 三档齐全 + RELEASE.json + 三个 zip（约 1 分钟，含 24 + 9 项校验）
+# 三档齐全 + RELEASE.json + 三个 zip（约 1 分钟，含 29 + 9 项校验）
 python3 tools/release.py --zip
 
 # 只出轻量档
@@ -81,3 +81,13 @@ python3 tools/pack_min.py --out dist/release-min-bot --quality 88 --bot-only
 1. 产物先落到 `dist/`，跑完自检再拷进 `releases/v<版本号>/`。
 2. 版本号规则见 [发布 SOP](../docs/发布SOP.md)：patch 改文档与工具，minor 加短语 / 情绪，major 动素材或帧位模型。
 3. 旧版本目录**不删**。要看某次发布的原始产物，就翻对应的 `v*` 目录，不必指望能重建出逐字节相同的结果。
+
+## v2.0.0 归档替换记录
+
+**2026-12-18**：`v2.0.0/` 下的 `release-min`、`release-min-bot` 与两个 zip 已原地重建替换。
+原始归档打于 2026-12-13，早于 issue #1/#2 的主题切换修复（`request()` 提前改写 `baseId`
+导致 `setEmotion()` 永不执行——情绪切换全部静默失效，详见
+[issue #2](https://github.com/linview/sprite-xiaodai/issues/2)）。替换后的归档与修复后的
+`main` 同源；v2.0.0 从未以归档形态正确工作过，故不另开版本目录。原始字节的 md5 为
+`4aab00fe38b8272c11a2110fa1f0efbd`（min）/ `c46e19d7167e9093edfb09461b43f536`（min-bot），
+如需考证请翻 git 历史（2026-12-18 之前的 `releases/v2.0.0/`）。
