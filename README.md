@@ -121,7 +121,7 @@ xiaodai-sprite-release/
 
 ```bash
 node tools/build.mjs            # src/ → xiaodai.js + index.html + preview-reaction-bot.html
-node tools/verify.mjs           # 运行时逻辑校验（24 项）
+node tools/verify.mjs           # 运行时逻辑校验（29 项）
 python3 tools/verify_assets.py  # 素材像素级校验（9 项）
 python3 tools/release.py --zip  # 发布：预检 → 构建 → 组装三档 → 自检 → dist/RELEASE.json
 ```
