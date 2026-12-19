@@ -1,5 +1,5 @@
 /* magic-xiaodai 情绪 sprite 前端组件
- * 依赖：同目录 manifest.js（提供 window.XIAODAI_MANIFEST）
+ * 资源清单来自 window.XIAODAI_MANIFEST（单文件 xiaodai.js 已内联）
  * 无第三方依赖，可直接用 <script> 引入；也可 import 后传入 options.manifest。
  *
  * const agent = new XiaodaiAgent(document.querySelector('#avatar'), { theme: 'waiting' });
@@ -32,7 +32,7 @@
     this.opt = extend(DEFAULTS, options || {});
     this.manifest = this.opt.manifest || global.XIAODAI_MANIFEST;
     if (!this.manifest) {
-      throw new Error('XiaodaiAgent: 缺少 manifest，请先引入 manifest.js 或传入 options.manifest');
+      throw new Error('XiaodaiAgent: 缺少 manifest（XIAODAI_MANIFEST 未注入且未传入 options.manifest）');
     }
     this.el = el;
     this.listeners = {};

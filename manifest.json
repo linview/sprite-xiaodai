@@ -1,6 +1,6 @@
 {
   "name": "magic-xiaodai emotion sprites",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "source": "magic-xiaodai.png",
   "character_lock": "同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像",
   "frame": {
@@ -24,8 +24,7 @@
     "loop": true,
     "playback_note": "默认用 pingpong_order 播放 1..8,7..2 循环；硬循环 1..8->1 存在可见接缝，数值见各主题 continuity.loop_seam_mae",
     "component": "xiaodai-agent.js (XiaodaiAgent，依赖 window.XIAODAI_MANIFEST)",
-    "variants": "原 8 帧主题 id 保持 <id>；稳定版 16 帧主题 id 为 <id>_16。XiaodaiAgent.setEmotion(id) 与 setVariant(baseId, 8|16) 均可切换。",
-    "compare": "preview-16.html：8 帧与 16 帧并排同步播放，共享速度滑块"
+    "variants": "原 8 帧主题 id 保持 <id>；稳定版 16 帧主题 id 为 <id>_16。XiaodaiAgent.setEmotion(id) 与 setVariant(baseId, 8|16) 均可切换。"
   },
   "themes": [
     {

@@ -108,7 +108,7 @@ WebP 档的画质依据：6 张 16 帧透明 sheet 从 PNG 10.98 MB → WebP q88
 
 ## 7. 版本号
 
-`xiaodai.js` 头部与 `manifest.json` 的 `version` 保持一致（当前 `2.0.1`）：
+`xiaodai.js` 头部与 `manifest.json` 的 `version` 保持一致（当前 `2.0.2`）：
 
 - **patch**：只改文档、演示页文案、工具脚本；
 - **minor**：新增短语 / 情绪 / 顿挫配置，素材不变；
