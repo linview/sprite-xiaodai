@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把 interp-experiment 的稳定版 16 帧资产正式纳入主包，并更新 manifest.json / manifest.js"""
+"""把 interp-experiment 的稳定版 16 帧资产正式纳入主包，并更新 manifest.json"""
 import os, json, shutil
 from PIL import Image
 
@@ -115,8 +115,4 @@ for tid in TARGETS:
 m['frame']['variants'] = {'8': 2560, '16': 5120}
 with open(os.path.join(ROOT, 'manifest.json'), 'w', encoding='utf-8') as f:
     json.dump(m, f, ensure_ascii=False, indent=2)
-with open(os.path.join(ROOT, 'manifest.js'), 'w', encoding='utf-8') as f:
-    f.write('/* auto-generated from manifest.json */\nwindow.XIAODAI_MANIFEST = ')
-    json.dump(m, f, ensure_ascii=False, indent=2)
-    f.write(';\n')
 print('manifest updated, themes =', len(m['themes']))

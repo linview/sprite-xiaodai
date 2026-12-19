@@ -1,7 +1,7 @@
 # magic-xiaodai 情绪 Sprite + Reaction Bot
 
 [![Live Demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-brightgreen)](https://linview.github.io/sprite-xiaodai/)
-![version](https://img.shields.io/badge/version-2.0.1-0052cc)
+![version](https://img.shields.io/badge/version-2.0.2-0052cc)
 ![dependencies](https://img.shields.io/badge/dependencies-0-green)
 ![bundle](https://img.shields.io/badge/min%20bundle-1.7_MB-9cf)
 ![sprite](https://img.shields.io/badge/sprite-320%C3%97364%20%C2%B7%206%20themes-orange)
@@ -149,6 +149,7 @@ python3 promote16.py && python3 tools/fix_alpha.py
 
 | 版本 | 内容 |
 |---|---|
+| v2.0.2 | 工具清理：移除管线死输出与 manifest 幽灵引用，校验脚本集中到 `tests/` |
 | v2.0.1 | 修复：`request()`/`reactToMessage()` 情绪切换静默失效（issue #2）、`playPhrase()` 反馈联动窗口期误抛（回归 §9）；归档与 release 资产重建 |
 | v2.0 | 交付包重整：单文件 `xiaodai.js`、单页 SPA、透明资产重建、双回归校验、三类文档 |
 | v1.3 | 情绪顿挫感：`CADENCE` 语义标注、`setCadence()`、短语 41→46 |

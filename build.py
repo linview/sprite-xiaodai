@@ -2,7 +2,7 @@
 """magic-xiaodai 情绪 sprite 构建：网格切帧 -> 去背 -> sprite sheet / GIF / WebP / manifest"""
 import json, os, glob, shutil
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -106,8 +106,6 @@ def main():
         usage=dict(opaque='sheets/<id>_opaque.png 用于浅色卡片', alpha='sheets/<id>_alpha.png 用于任意背景',
                    step='background-position: -N*320px 0', loop=True),
         themes=[])
-    contact = Image.new('RGB', (160*8, (182+26)*6), 'white')
-    cd = ImageDraw.Draw(contact)
 
     for ti, t in enumerate(THEMES):
         key = t['id']
@@ -129,10 +127,6 @@ def main():
             opaques.append(f); alphas.append(a)
             entries.append(dict(index=i+1, id=sid, label=slabel, duration_ms=t['durations'][i],
                                 png=f'frames/{key}/{name}', alpha=f'frames_alpha/{key}/{name}'))
-            contact.paste(f.resize((160,182)), ((i)*160, ti*(182+26)+26))
-        span = 160*8
-        cd.text((6, ti*(182+26)+6), f"{t['label']}  /  {t['en']}  /  {key}", fill=(20,20,20))
-        cd.line([(0,ti*(182+26)), (span,ti*(182+26))], fill=(210,210,210))
 
         hstrip(opaques,'RGB').save(os.path.join(ROOT,'sheets',f'{key}_opaque.png'))
         hstrip(alphas,'RGBA').save(os.path.join(ROOT,'sheets',f'{key}_alpha.png'))
@@ -150,7 +144,6 @@ def main():
             gif=f'gif/{key}.gif', webp_alpha=webp, continuity=cont, frames=entries))
         print(f"[{key}] 8 frames ok | steps {cont['adjacent_mae']} | loop seam {cont['loop_seam_mae']}")
 
-    contact.save(os.path.join(ROOT,'contact_sheet.png'))
     with open(os.path.join(ROOT,'manifest.json'),'w',encoding='utf-8') as fp:
         json.dump(manifest, fp, ensure_ascii=False, indent=2)
     print('DONE')

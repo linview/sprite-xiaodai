@@ -87,6 +87,15 @@
 3. （可选）决定 `releases/v2.0.0/` 去留；
 4. （下次 patch 版本）E 类三项代码清理。
 
+## 7. 执行记录（2026-12-20 用户决策后）
+
+| 项 | 决策与执行 |
+|---|---|
+| A 类 `dist/` | **不清理、不提交**——`.gitignore` 已声明 `dist/`，本地与远端（origin/main）均无跟踪文件，无需动作；`dist/` 内 v3.0.0 zip 原地保留 |
+| B 类 v3.0.0 zip ×2 | 进行中工作，未动 |
+| C 类 `releases/v2.0.0/` | **已删除**（`git rm -r`，本地与远端随下次 push 同步；`releases/README.md` 已留删除记录与 git 历史考证指引） |
+| E 类代码冗余 | **已清理**（patch 版本 2.0.1 → 2.0.2）：① `enhance.py` / `promote16.py` 不再写 `manifest.js`；② `build.py` 移除 `contact_sheet.png` 拼图死代码（含 `ImageDraw` / `ImageFont` 死 import）；③ `manifest.json` 删除 `usage.compare` 幽灵引用，另清 `src/` 注释与报错文案里 v1 的 `manifest.js` 引入说明；bundle 重建后双校验全绿 |
+
 ---
 
 *盘点方法：`du` 逐目录体积 + `grep -rn` 全仓引用扫描（排除 `releases/` 冻结快照与 `dist/` 产物）+ manifest 字段引用核对。配套架构文档见 [docs/design/system_architecture_v1.0.md](../docs/design/system_architecture_v1.0.md)，测试资产索引见 [tests/README.md](../tests/README.md)。*

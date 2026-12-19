@@ -1,13 +1,11 @@
 /* magic-xiaodai 个性化 reaction bot
- * 零依赖。依赖同目录 manifest.js 与 xiaodai-agent.js。
+ * 零依赖。与 xiaodai-agent.js 一同内联于单文件 xiaodai.js。
  *
  * 目标：在 16 帧稳定版素材内，不再固定 1→16 顺序循环，而是用「动作短语 + 随机停留 + 安全边界切换」
  * 组合出流畅、不重复、有活人感的随机反应；再用「顿挫感」语义标注给微表情提速、给确认状态留白。
  *
  * 用法：
- *   <script src="manifest.js"></script>
- *   <script src="xiaodai-agent.js"></script>
- *   <script src="xiaodai-reaction-bot.js"></script>
+ *   <script src="xiaodai.js"></script>
  *   const bot = new XiaodaiReactionBot(document.querySelector('#avatar'), {
  *     theme: 'answering', liveliness: 0.7, speed: 1
  *   });
@@ -462,7 +460,7 @@
       (this.opt.agent && this.opt.agent.manifest) ||
       global.XIAODAI_MANIFEST;
     if (!this.manifest || !this.manifest.themes) {
-      throw new Error('XiaodaiReactionBot: 缺少 manifest，请先引入 manifest.js 或传入 options.manifest');
+      throw new Error('XiaodaiReactionBot: 缺少 manifest（XIAODAI_MANIFEST 未注入且未传入 options.manifest）');
     }
 
     if (this.opt.agent) {

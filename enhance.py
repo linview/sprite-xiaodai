@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""补 ping-pong 无缝循环资源、更新 manifest、导出可直接 script 引入的 manifest.js"""
+"""补 ping-pong 无缝循环资源、更新 manifest"""
 import json, os
 from PIL import Image
 from build import ROOT, make_gif, make_webp
@@ -30,8 +30,4 @@ m['usage']['playback_note'] = ('默认用 pingpong_order 播放 1..8,7..2 循环
     '硬循环 1..8->1 存在可见接缝，数值见各主题 continuity.loop_seam_mae')
 m['usage']['component'] = 'xiaodai-agent.js (XiaodaiAgent，依赖 window.XIAODAI_MANIFEST)'
 with open(mp,'w',encoding='utf-8') as f: json.dump(m,f,ensure_ascii=False,indent=2)
-with open(os.path.join(ROOT,'manifest.js'),'w',encoding='utf-8') as f:
-    f.write('/* auto-generated from manifest.json */\nwindow.XIAODAI_MANIFEST = ')
-    json.dump(m,f,ensure_ascii=False,indent=2)
-    f.write(';\n')
-print('manifest.js exported')
+print('manifest updated, pingpong resources done')
