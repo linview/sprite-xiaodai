@@ -47,7 +47,7 @@ python3 tools/release.py --quality 92    # WebP 画质（默认 88）
 
 | 阶段 | 做什么 | 失败即终止 |
 |---|---|---|
-| ① 预检 | `node tools/verify.mjs`（运行时逻辑 24 项）+ `python3 tools/verify_assets.py`（素材像素 9 项） | ✅ |
+| ① 预检 | `node tests/verify.mjs`（运行时逻辑 29 项）+ `python3 tests/verify_assets.py`（素材像素 9 项） | ✅ |
 | ② 构建 | `node tools/build.mjs` 由 `src/` 重新生成 `xiaodai.js` 与两个演示页 | ✅ |
 | ③ 组装 | 生成三档产物（见下表）；标准档会**裁剪清单并用裁剪后的清单重新构建 `xiaodai.js`** | ✅ |
 | ④ 自检 | 边界检查（工程资产不得出现）+ 清单路径全部存在 + Node 冒烟（require / 短语展开 / 情绪识别） | 报告问题 |

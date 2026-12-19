@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* 运行时逻辑校验（Node，无第三方依赖）：node tools/verify.mjs
+/* 运行时逻辑校验（Node，无第三方依赖）：node tests/verify.mjs
  * 覆盖：bundle 导出、manifest 结构与资源路径、16 帧帧位模型、短语帧序连续性、
  *       顿挫倍率区间、情绪识别样例、RNG 可复现性、bot 真实运行时的相邻帧约束。
- * 素材像素级校验见 tools/verify_assets.py。 */
+ * 素材像素级校验见 tests/verify_assets.py。 */
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -36,10 +36,10 @@ jobs:
         run: pip install pillow numpy scipy
 
       - name: 运行时逻辑校验（29 项）
-        run: node tools/verify.mjs
+        run: node tests/verify.mjs
 
       - name: 素材像素校验（9 项）
-        run: python3 tools/verify_assets.py
+        run: python3 tests/verify_assets.py
 
       - name: 组装在线演示包（WebP q88）
         run: python3 tools/pack_min.py --out site --quality 88 --with-demo

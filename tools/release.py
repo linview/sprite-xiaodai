@@ -72,8 +72,8 @@ def preflight(skip):
         print('  已按 --skip-verify 跳过')
         return True
     ok = True
-    for cmd, label in ((['node', 'tools/verify.mjs'], '运行时逻辑'),
-                       (['python3', 'tools/verify_assets.py'], '素材像素')):
+    for cmd, label in ((['node', 'tests/verify.mjs'], '运行时逻辑'),
+                       (['python3', 'tests/verify_assets.py'], '素材像素')):
         p = run(cmd, capture_output=True, text=True)
         tail = [l for l in p.stdout.strip().splitlines() if l.strip()][-1:]
         print(f'  {label}: {tail[0] if tail else "无输出"}')

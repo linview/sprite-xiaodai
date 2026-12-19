@@ -107,7 +107,8 @@ xiaodai-sprite-release/
 ├── index.html                  单页 SPA：首页（#/）+ Reaction Bot 演示（#/bot）
 ├── preview-reaction-bot.html   独立演示页
 ├── src/                        可迭代源码：xiaodai-agent.js / xiaodai-reaction-bot.js / demo/
-├── tools/                      构建 · 校验 · 发布：build.mjs / verify.mjs / verify_assets.py / release.py …
+├── tools/                      构建 · 发布：build.mjs / release.py / pack_min.py / fix_alpha.py …
+├── tests/                      回归校验：verify.mjs（运行时逻辑 29 项）/ verify_assets.py（素材像素 9 项）
 ├── build.py enhance.py promote16.py      素材管线（Python）
 ├── raw/  interp-experiment/    上游原图（AI 生成网格图 / 中间帧）与 16 帧稳定化管线
 ├── frames*/  gif/              单帧图与预览 GIF（可由管线重新生成）
@@ -121,8 +122,8 @@ xiaodai-sprite-release/
 
 ```bash
 node tools/build.mjs            # src/ → xiaodai.js + index.html + preview-reaction-bot.html
-node tools/verify.mjs           # 运行时逻辑校验（29 项）
-python3 tools/verify_assets.py  # 素材像素级校验（9 项）
+node tests/verify.mjs           # 运行时逻辑校验（29 项）
+python3 tests/verify_assets.py  # 素材像素级校验（9 项）
 python3 tools/release.py --zip  # 发布：预检 → 构建 → 组装三档 → 自检 → dist/RELEASE.json
 ```
 
@@ -140,7 +141,7 @@ python3 promote16.py && python3 tools/fix_alpha.py
 
 ## 质量保障
 
-- 两条回归校验任一失败即 exit 1，可直接挂 CI：`verify.mjs`（帧序连续性、短语收尾、顿挫区间、识别样例、RNG 可复现、bot 实跑）+ `verify_assets.py`（sheet 与单帧逐像素一致、alpha 边缘残留、v4 稳定化指标）。
+- 两条回归校验任一失败即 exit 1，可直接挂 CI：`tests/verify.mjs`（帧序连续性、短语收尾、顿挫区间、识别样例、RNG 可复现、bot 实跑）+ `tests/verify_assets.py`（sheet 与单帧逐像素一致、alpha 边缘残留、v4 稳定化指标）。
 - 三条不可违反的不变量：**帧序**（相邻帧索引差 ≤ 1，含 16↔1 环接）、**帧位**（偶数位关键帧 / 奇数位插值帧）、**素材**（新插值必须过 v4 稳定化 + `fix_alpha.py`）。
 - 素材管线确定性已实测：干净副本从上游原图跑完全流程，403 个资产文件与交付包逐字节一致。
 

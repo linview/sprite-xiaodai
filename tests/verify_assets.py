@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""素材像素级校验：python3 tools/verify_assets.py
+"""素材像素级校验：python3 tests/verify_assets.py
 
 覆盖：尺寸、sheet 与单帧像素一致、alpha 边缘洁净度、透明区颜色（防缩放暗边）、
-GIF 帧数、16 帧 v4 稳定化指标。逻辑与运行时校验见 tools/verify.mjs。
+GIF 帧数、16 帧 v4 稳定化指标。逻辑与运行时校验见 tests/verify.mjs。
 """
 import json
 import os
