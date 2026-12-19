@@ -1,7 +1,7 @@
 # magic-xiaodai 情绪 Sprite + Reaction Bot
 
 [![Live Demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-brightgreen)](https://linview.github.io/sprite-xiaodai/)
-![version](https://img.shields.io/badge/version-2.0.0-0052cc)
+![version](https://img.shields.io/badge/version-2.0.1-0052cc)
 ![dependencies](https://img.shields.io/badge/dependencies-0-green)
 ![bundle](https://img.shields.io/badge/min%20bundle-1.7_MB-9cf)
 ![sprite](https://img.shields.io/badge/sprite-320%C3%97364%20%C2%B7%206%20themes-orange)
@@ -58,8 +58,8 @@ python3 -m http.server 8000
 
 | 方式 | 说明 |
 |---|---|
-| **轻量交付**（推荐） `2.6 MB` | WebP sheet（12 主题）+ 演示页 + 文档：`releases/v2.0.0/xiaodai-sprite-min.zip` |
-| **极简交付** `1.7 MB` | 只要 Reaction Bot 时用（6 张 16 帧 WebP + `xiaodai.js`，无页面）：`releases/v2.0.0/xiaodai-sprite-min-bot.zip` |
+| **轻量交付**（推荐） `2.6 MB` | WebP sheet（12 主题）+ 演示页 + 文档：`releases/v2.0.1/xiaodai-sprite-min.zip` |
+| **极简交付** `1.7 MB` | 只要 Reaction Bot 时用（6 张 16 帧 WebP + `xiaodai.js`，无页面）：`releases/v2.0.1/xiaodai-sprite-min-bot.zip` |
 | **标准交付** `38 MB` | PNG sheet（12 主题，opaque + alpha）+ 页面 + 文档，一条命令重建：`python3 tools/release.py --zip` |
 | **完整工程仓** `153 MB` | `git clone`，含上游原图、插值管线、单帧图与预览 GIF，是唯一事实来源 |
 
@@ -148,6 +148,7 @@ python3 promote16.py && python3 tools/fix_alpha.py
 
 | 版本 | 内容 |
 |---|---|
+| v2.0.1 | 修复：`request()`/`reactToMessage()` 情绪切换静默失效（issue #2）、`playPhrase()` 反馈联动窗口期误抛（回归 §9）；归档与 release 资产重建 |
 | v2.0 | 交付包重整：单文件 `xiaodai.js`、单页 SPA、透明资产重建、双回归校验、三类文档 |
 | v1.3 | 情绪顿挫感：`CADENCE` 语义标注、`setCadence()`、短语 41→46 |
 | v1.2 | `XiaodaiReactionBot`：随机短语编排、安全边界切换、情绪识别 |
