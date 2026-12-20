@@ -3,19 +3,19 @@ id: "STORY-1-01"
 epic_id: "EPIC-1"
 title: "素材与运行时正式化（GIF 落包 + 守成运行时进 src/ + verify 适配）"
 description: "GIF 6 主题落包 + POC 守成运行时移植 src/ 主链路（满足 design v3.0 §4 协议）+ 词表 v0.3.0 + tests/verify.mjs 适配"
-status: "TODO"
+status: "COMPLETED"
 priority: "P1"
 story_points: 3
 assignee: "linview"
 start_date: "2026-12-20"
 target_date: "2026-12-21"
-completed_date: ""
-verified_by: ""
-verification_date: ""
-verification_evidence: []
+completed_date: "2026-12-20"
+verified_by: "QA 独立对抗验收（Agent）"
+verification_date: "2026-12-20"
+verification_evidence: ["a54fad6", "f329e1b"]
 dependencies: []
 tags: ["v0.3.0", "runtime", "wordlist"]
-version: "1.0"
+version: "1.2"
 created_at: "2026-12-20"
 updated_at: "2026-12-20"
 ---
@@ -43,33 +43,42 @@ updated_at: "2026-12-20"
 
 ### 功能标准
 
-- [ ] 6 主题 GIF 落包且 sha256 与 POC 验证基线一致
-- [ ] `manifest.json` v3 GIF 档 + 版本号与 build.mjs 两处一致（CLAUDE.md 版本坑核对）
-- [ ] `xiaodai.js` UMD 挂载满足 §4.1：浏览器全局直挂构造器（非命名空间）、Node 命名空间导出
-- [ ] `reactToMessage` / `request` / `setEmotion` / `on` / `off` / `getState` / `destroy` 按 §4.3 语义可用，`preloader.ready` 暖机可用
-- [ ] 识别词表 = §3.2 定稿版（60+ overwhelmed 词条、高危单字不收）
-- [ ] 旧接入兼容：`new XiaodaiReactionBot(el, { basePath, theme })` 形态不破坏
+- [x] 6 主题 GIF 落包且 sha256 与 POC 验证基线一致（`gif/{theme}_32.gif` ×6，落包时逐文件对照 POC `demo/assets/gif/` 基线，全一致；QA 独立复算 6/6 逐字节一致）
+- [x] `manifest.json` v3 GIF 档 + 版本号与 build.mjs 两处一致（两处均 3.0.0；verify.mjs §1/§2 断言守门）
+- [x] `xiaodai.js` UMD 挂载满足 §4.1：浏览器全局直挂构造器（非命名空间）、Node 命名空间导出（verify §1：`XiaodaiReactionBot` 全局挂载 + `module.exports` 命名空间）
+- [x] `reactToMessage` / `request` / `setEmotion` / `on` / `off` / `getState` / `destroy` 按 §4.3 语义可用，`preloader.ready` 暖机可用（verify §6-§9 逐项断言；`setEmotion` = `request` 别名）
+- [x] 识别词表 = §3.2 定稿版（60+ overwhelmed 词条、高危单字不收）（verify §3 45 场景全命中 + §4 守界反例 6 条不误抢）
+- [x] 旧接入兼容：`new XiaodaiReactionBot(el, { basePath, theme })` 形态不破坏（verify §7 v2 独有 options 宽容吸收不报错）
 
 ### 测试标准（按实现阶段）
 
-- [ ] **[UT]** Node 双端 smoke 全绿：UMD 挂载 / 构造 / 方法链式 / 事件载荷字段 / 排队后写覆盖 / destroy 零事件 / 识别 45 场景样本 + 守界反例（蓝本：POC verify-round2 与 verify-b1 断言集）
-- [ ] **[SIT]** `node tools/build.mjs && node tests/verify.mjs` 全链全绿
+- [x] **[UT]** Node 双端 smoke 全绿：UMD 挂载 / 构造 / 方法链式 / 事件载荷字段 / 排队后写覆盖 / destroy 零事件 / 识别 45 场景样本 + 守界反例（蓝本：POC verify-round2 与 verify-b1 断言集）（`node tests/verify.mjs` ALL PASS 41/41）
+- [x] **[SIT]** `node tools/build.mjs && node tests/verify.mjs` 全链全绿（构建 3 产物 + 41 项全绿；demo JS `node --check` 语法冒烟过，浏览器 E2E 归 STORY-1-02）
 
 ## 实施计划
 
 ### Phase 1: 素材与 manifest
 
 **任务**：
-- [ ] GIF 6 主题落包 + sha256 校验清单
-- [ ] manifest v3 GIF 档 + 版本对齐
+- [x] GIF 6 主题落包 + sha256 校验清单
+- [x] manifest v3 GIF 档 + 版本对齐
 
 ### Phase 2: 运行时移植与断言
 
 **任务**：
-- [ ] src/ 守成运行时重写（§4 协议逐条满足）
-- [ ] tests/verify.mjs 断言适配（词表/协议/守界）
+- [x] src/ 守成运行时重写（§4 协议逐条满足；demo 脚本同步切守成形态）
+- [x] tests/verify.mjs 断言适配（词表/协议/守界）
 
-**预期产出**：`xiaodai.js` 3.0.0 + verify 全绿 + 双端 smoke 证据
+**预期产出**：`xiaodai.js` 3.0.0 + verify 全绿 + 双端 smoke 证据（已达成：`node tests/verify.mjs` ALL PASS 41/41）
+
+## 验证证据（2026-12-20）
+
+- 实现 commit：`a54fad6`（feat(runtime): v3.0.0 守成 GIF 档运行时正式化，20 文件）；验收修复 commit：`f329e1b`（ISSUE-20261220-001 D1/D2/D3）
+- `node tests/verify.mjs` → **ALL PASS passed=42 failed=0**（9 节：bundle 导出 / manifest 结构 / 词表 45 场景 / 守界反例 8 条 / 可插拔识别器 / Preloader 协议 / Bot 构造与方法链 / 排队后写覆盖 / destroy 与 error 路径）
+- `node tools/build.mjs` → xiaodai.js 21.0 KB + index.html 49.4 KB + preview-reaction-bot.html 17.0 KB，产物无未替换占位符、字节级可复现
+- GIF sha256 对照 POC 基线（`docs/analysis/poc_32frame_adoption/demo/assets/gif/`）逐文件一致（QA 独立复算同结论）
+- demo JS（home.js / bot.js / router.js）`node --check` 语法冒烟通过；「小戴」文案用字核对无「小黛」残留
+- **QA 对抗验收结论 PASS with notes**（独立 Agent，探针 37 词表 + 30 协议断言）：8/8 AC 独立复核属实；三项发现已闭环为 ISSUE-20261220-001 并在 `f329e1b` 修复（词表裸「急」误报 / reactToMessage 缺 from 契约键 / tests/README 断言面脱节），修复后 42/42 全绿 + QA 复验探针 4/4；不修复记档项（英文子串误报 / 事件顺序 / 首命中语义）见 issue 文件
 
 ## 依赖关系
 

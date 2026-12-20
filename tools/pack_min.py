@@ -1,26 +1,21 @@
 # -*- coding: utf-8 -*-
-"""生成「最精简运行时包」：xiaodai.js + WebP 透明 sheet。
+"""生成「精简运行时包」（v3 守成 GIF 档）：xiaodai.js + gif/ 素材目录。
 
-背景：完整交付包 153 MB、运行时包 38 MB，其中绝大部分是 PNG sprite sheet
-（PNG 对 photographic 内容几乎压不动）与文档配图。前端实际只需要
-`xiaodai.js` + 6~12 张透明 sheet，本脚本把它们压成 WebP 并裁掉运行时用不到的字段。
-
-实测（6 张 16 帧透明 sheet）：PNG 10.98 MB → WebP q88 1.61 MB，
-合成 PSNR 42.6 dB（肉眼无差），alpha 通道误差 0.00（完全保留）。
+v3 运行时素材就是 6 张 {theme}_32.gif（GIF 直挂自播），无 sheet、无转码，
+本脚本只做拷贝与清单裁剪（min 档不带 docs/，webp_archive 留档引用裁掉防悬空）。
 
 用法：
-    python3 tools/pack_min.py                       # 默认：16 帧 + 8 帧，全兼容
-    python3 tools/pack_min.py --bot-only            # 只要 16 帧（Reaction Bot 唯一用到的）
-    python3 tools/pack_min.py --quality 92          # 更高画质
-    python3 tools/pack_min.py --with-demo           # 顺带带上 index.html / preview 页
-    python3 tools/pack_min.py --out dist-min        # 输出目录（默认 dist-min）
+    python3 tools/pack_min.py                # min 档：JS + gif/ + 裁剪清单 + 轻量 README
+    python3 tools/pack_min.py --with-demo    # bot 档：min + 两个演示页 + 文档正文
+    python3 tools/pack_min.py --out dist-min
 
 产物结构：
     dist-min/
-      xiaodai.js            内联裁剪后的 manifest（sheet 路径已指向 .webp）
-      sheets/*.webp         透明 sprite sheet
+      xiaodai.js            内联裁剪后的 manifest（webp_archive 引用已去除）
+      gif/*.gif             6 主题守成 GIF（与仓库源逐字节一致）
       manifest.json         裁剪后的清单（便于排查；运行时不需要，xiaodai.js 已内联）
-      index.html / preview-reaction-bot.html   （仅 --with-demo）
+      README.md             轻量包说明（v3 接入示例）
+      index.html / preview-reaction-bot.html + docs/*.md   （仅 --with-demo）
 """
 import argparse
 import json
@@ -30,27 +25,14 @@ import shutil
 import subprocess
 import sys
 
-from PIL import Image
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 运行时真正读到的字段（其余如 gif / webp_alpha / 单帧 png 路径都只是给工具与预览用的）
-THEME_KEEP = ('id', 'label', 'en', 'frame_count', 'fps', 'loop', 'total_ms',
-              'sheet_alpha', 'continuity', 'frames', 'pingpong_order',
-              'recommended_playback', 'loop_total_ms')
-FRAME_KEEP = ('index', 'id', 'label', 'duration_ms', 'kind')
-TOP_KEEP = ('name', 'version', 'source', 'character_lock', 'frame', 'usage',
-            'themes', 'interpolation')
-
-
-def convert(src, dst, quality):
-    im = Image.open(src).convert('RGBA')
-    im.save(dst, 'WEBP', quality=quality, method=6, alpha_quality=100, exact=True)
-    return os.path.getsize(dst)
+# min/bot 档不带 POC 留档目录，指向它的留档引用必须裁掉
+TRIM_THEME_KEYS = ('webp_archive',)
 
 
 def copy_docs(out):
-    """把文档正文与矢量配图带进包内（过程截图 PNG 约 5.8 MB，不随轻量档发布）。
+    """把文档正文与矢量配图带进包内（过程截图 PNG 不随演示档发布）。
 
     正文里引用了未打包的 PNG 时，把图片语法换成一行说明，避免包内文档裂图。
     """
@@ -67,77 +49,66 @@ def copy_docs(out):
 
     def swap(m):
         alt, path = m.group(1), m.group(2)
-        if os.path.exists(os.path.join(img, path)):
+        if os.path.exists(os.path.join(dst, path)):
             return m.group(0)
-        return f'*（配图「{alt}」{path} 未随轻量档发布，见工程仓 docs/images/）*'
+        return f'*（配图「{alt}」{path} 未随本档发布，见工程仓对应目录）*'
 
     for f in sorted(os.listdir(src)):
         if not f.endswith('.md'):
             continue
         text = open(os.path.join(src, f), encoding='utf-8').read()
-        text = re.sub(r'!\[([^\]]*)\]\((images/[^)\s]+)\)', swap, text)
+        text = re.sub(r'!\[([^\]]*)\]\((\.\./gif/[^)\s]+|images/[^)\s]+)\)', swap, text)
         with open(os.path.join(dst, f), 'w', encoding='utf-8') as fh:
             fh.write(text)
         n += 1
     return n
 
 
-def write_readme(out, themes, quality):
-    ids = [t['id'] for t in themes]
-    t8 = [i for i in ids if not i.endswith('_16')]
-    t16 = [i for i in ids if i.endswith('_16')]
-    rows = '\n'.join(f'| `{t["id"]}` | {t["frame_count"]} | {t["fps"]} | '
-                     f'`{t["sheet_alpha"]}` |' for t in themes)
-    text = f"""# magic-xiaodai 轻量运行时包
+def write_readme(out, themes):
+    rows = '\n'.join(f'| `{t["id"]}` | {t["label"]} | `{t["gif"]}` | 32 帧 · 5s 循环 |'
+                     for t in themes)
+    text = f"""# magic-xiaodai 轻量运行时包（v3 守成 GIF 档）
 
-情绪 sprite + Reaction Bot，零依赖，解压即用。当前包 **{len(themes)} 个主题**。
+情绪 Sprite + Reaction Bot，零依赖，解压即用。当前包 **{len(themes)} 个主题**。
 
 ## 里面有什么
 
 | 文件 | 说明 |
 |---|---|
-| `xiaodai.js` | 单文件程序（清单已内联），浏览器全局 `Xiaodai` / CommonJS 两用 |
-| `sheets/*.webp` | 透明 sprite sheet，WebP q{quality}，alpha 无损 |
+| `xiaodai.js` | 单文件程序（清单已内联），浏览器全局直挂 / CommonJS 两用 |
+| `gif/*.gif` | 6 主题守成 GIF（320×364，5 秒循环直挂，透明背景） |
 | `manifest.json` | 同内容清单，仅供排查；运行时读的是 `xiaodai.js` 内联的那份 |
-| `index.html` | 演示首页（`#/` 总览、`#/bot` Reaction Bot） |
-| `preview-reaction-bot.html` | 独立的 Reaction Bot 演示页 |
-| `docs/*.md` | 使用文档、开发文档、研发过程纪实 |
+| `README.md` | 本说明 |
 
 ## 主题
 
-| 主题 | 帧数 | fps | sheet |
+| 主题 | 标签 | 素材 | 规格 |
 |---|---|---|---|
 {rows}
 
-- 8 帧主题：{'、'.join(f'`{i}`' for i in t8) if t8 else '（本档未包含）'}
-- 16 帧主题：{'、'.join(f'`{i}`' for i in t16) if t16 else '（本档未包含）'}
-
-## 接入
+## 接入（v3 守成档）
 
 ```html
 <script src="xiaodai.js"></script>
-<div id="xiaodai"></div>
+<div id="avatar"></div>
 <script>
-  const agent = new Xiaodai.XiaodaiAgent('#xiaodai', {{
-    theme: '{ids[0]}',
-    layer: 'alpha',
+  const bot = new XiaodaiReactionBot(document.getElementById('avatar'), {{
+    basePath: 'gif/',          // 素材目录（{{basePath}}{{theme}}_32.gif 约定寻址）
+    theme: 'answering'         // 初始情绪
   }});
-  agent.play();
+  bot.preloader.warmup();                        // 可选暖机：切换零闪白
+  bot.reactToMessage('这是什么意思？');           // 消息驱动 → 识别情绪切主题
+  bot.request({{ emotion: 'working' }});           // 业务事件直接切主题
 </script>
 ```
 
-页面必须用 HTTP 打开（`python3 -m http.server`），`file://` 下截图画布与 sheet 会被同源策略挡住。
-
-## 这一档缺什么
-
-- **不含 opaque 图层**：`setLayer('opaque')` 会回退到透明 sheet，视觉上等价，只是失去不透明底。
-- **不含单帧图**：需要逐帧 PNG 请用 `release-full` 档。
-- **不含过程截图**：`docs/images/` 里的 PNG 约 5.8 MB，未随轻量档发布，见工程仓。
+页面必须用 HTTP 打开（`python3 -m http.server`），`file://` 下素材加载受同源策略限制。
 
 ## 提示
 
-- 主题名区分档位：8 帧是 `waiting`，16 帧是 `waiting_16`。用错会报未知主题。
-- 极轻量的 bot 包（`release-min-bot`）只有 16 帧主题，本包两者都有。
+- 素材寻址是约定式的：`{{basePath}}{{theme}}_32.gif`，无需逐主题配置路径。
+- v2 帧驱动 API（Planner / playPhrase / cadence / liveliness / seed）在 v3 不存在。
+- 完整文档（使用文档 / 开发文档）在工程仓 `docs/`，演示档（`--with-demo`）随包附带。
 """
     with open(os.path.join(out, 'README.md'), 'w', encoding='utf-8') as fh:
         fh.write(text)
@@ -146,42 +117,31 @@ def write_readme(out, themes, quality):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='dist-min')
-    ap.add_argument('--quality', type=int, default=88)
-    ap.add_argument('--bot-only', action='store_true', help='只保留 16 帧主题')
-    ap.add_argument('--with-demo', action='store_true', help='带上两个演示页面')
+    ap.add_argument('--with-demo', action='store_true', help='带上两个演示页与文档正文')
     args = ap.parse_args()
 
     out = os.path.join(ROOT, args.out) if not os.path.isabs(args.out) else args.out
     if os.path.isdir(out):
         shutil.rmtree(out)
-    os.makedirs(os.path.join(out, 'sheets'), exist_ok=True)
+    os.makedirs(os.path.join(out, 'gif'), exist_ok=True)
 
     manifest = json.load(open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8'))
-    themes = [t for t in manifest['themes']
-              if (t['frame_count'] == 16 or not args.bot_only)]
-
-    png_bytes = webp_bytes = 0
+    gif_bytes = 0
     new_themes = []
-    for t in themes:
-        src = os.path.join(ROOT, t['sheet_alpha'])
-        name = os.path.splitext(os.path.basename(t['sheet_alpha']))[0] + '.webp'
-        dst = os.path.join(out, 'sheets', name)
-        png_bytes += os.path.getsize(src)
-        webp_bytes += convert(src, dst, args.quality)
-
-        nt = {k: t[k] for k in THEME_KEEP if k in t}
-        nt['sheet_alpha'] = 'sheets/' + name
-        nt['frames'] = [{k: f[k] for k in FRAME_KEEP if k in f} for f in t['frames']]
+    for t in manifest['themes']:
+        src = os.path.join(ROOT, t['gif'])
+        dst = os.path.join(out, t['gif'])
+        gif_bytes += os.path.getsize(src)
+        shutil.copy2(src, dst)
+        nt = {k: v for k, v in t.items() if k not in TRIM_THEME_KEYS}
         new_themes.append(nt)
 
-    trimmed = {k: manifest[k] for k in TOP_KEEP if k in manifest}
+    trimmed = dict(manifest)
     trimmed['themes'] = new_themes
     trimmed['pack'] = {
         'kind': 'runtime-min',
-        'sheet_format': 'webp',
-        'quality': args.quality,
-        'bot_only': args.bot_only,
-        'note': '仅含透明 sheet；opaque 图层与单帧图未打包，setLayer("opaque") 会回退到透明 sheet',
+        'asset_format': 'gif',
+        'note': '仅含守成 GIF 素材；WebP 留档与 v2 sheet 不随轻量档发布，见工程仓',
     }
     with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump(trimmed, fh, ensure_ascii=False, indent=2)
@@ -195,15 +155,13 @@ def main():
     subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
 
     if args.with_demo:
-        # 演示页里的胶片条会读单帧图；精简包没有单帧图，bot.js 已改为从 sheet 切帧。
-        # 页面里有指向 docs/*.md 的链接，这里把文档集一起带上，否则点了是 404。
+        # 演示页内有指向 docs/*.md 的链接，这里把文档正文一起带上，否则点了是 404。
         copy_docs(out)
-    write_readme(out, new_themes, args.quality)
+    write_readme(out, new_themes)
 
     total = sum(os.path.getsize(os.path.join(r, f))
                 for r, _, fs in os.walk(out) for f in fs)
-    print(f'主题 {len(new_themes)} 个 | sheet: PNG {png_bytes / 1024 / 1024:.2f} MB '
-          f'→ WebP {webp_bytes / 1024 / 1024:.2f} MB (q={args.quality})')
+    print(f'主题 {len(new_themes)} 个 | gif 素材 {gif_bytes / 1024 / 1024:.2f} MB（原样直拷，无转码）')
     print(f'输出目录 {out}  合计 {total / 1024 / 1024:.2f} MB')
     for r, _, fs in os.walk(out):
         for f in sorted(fs):

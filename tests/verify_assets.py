@@ -1,19 +1,38 @@
 # -*- coding: utf-8 -*-
-"""素材像素级校验：python3 tests/verify_assets.py
+"""素材校验（v3 守成 GIF 档）：python3 tests/verify_assets.py
 
-覆盖：尺寸、sheet 与单帧像素一致、alpha 边缘洁净度、透明区颜色（防缩放暗边）、
-GIF 帧数、16 帧 v4 稳定化指标。逻辑与运行时校验见 tests/verify.mjs。
+覆盖：交付 GIF 存在性与命名约定、尺寸 320×364、帧数 32、逐帧时长总和 ≈ 5s、
+透明索引、sha256 对照 POC 冻结指纹、WebP 留档在库且尺寸自洽、manifest 元数据自洽。
+运行时逻辑校验见 tests/verify.mjs；任一失败即 exit 1（发布预检门禁）。
+
+v2 帧驱动素材校验（16 帧 PNG sheet / 单帧图 / v4 稳定化指标）随 v3 守成档退役：
+v2 素材（sheets/、frames*/）已定版封存留档，其校验器见 git 历史（2.0.2）。
+
+POC 字节基线沿革：STORY-1-01 落包时以 docs/analysis/poc_32frame_adoption/demo/assets/gif/
+冗余副本作对照；STORY-1-02 POC 清理（2026-12-20 裁决）删该副本，基线升级为内联指纹常量
+（指纹取自 POC 验证期冻结字节，落包一致性门禁不降级）。
 """
+import hashlib
 import json
 import os
 import sys
 
-import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FW, FH = 320, 364
-BG = np.array([216, 223, 236], np.float32)
+FRAME_COUNT = 32
+TOTAL_MS = 5000
+DURATION_TOLERANCE_MS = 200   # GIF 逐帧 duration 取整误差容差（约 ±1 帧）
+# POC 验证期（2026-12-20）冻结的 6 主题 GIF sha256 基线
+POC_BASELINE_SHA256 = {
+    'answering': '74165688c25e80d01a3ca61cfcf319a9f6a07891c2fef8f01468b79d4d93df60',
+    'apologizing': 'a7fa708ed7dadfeaf229bb3df69cbcc1a0819f7c01cc789219034852bded1ab0',
+    'confused': 'afb48121ca3a5dc4fa8758cb69261f8dce273cfd16a3aee50dd9d82a9b053b10',
+    'overwhelmed': '668bd7c1b3feb0853938192a29d4d728e76c7a35c29e52930708fa3a6fe76170',
+    'waiting': 'fd4112247e675edf31bd7acffbf26e2e5df99a9d63599fec016924e846b18aed',
+    'working': '19e76bb8a0c40f56c477aa202d5ac172eadbd4ec64870466398fec47463d8fa5',
+}
 
 passed, failed = 0, 0
 
@@ -28,118 +47,98 @@ def check(name, ok, detail=''):
         print(f'  ✗ {name}' + (f'  → {detail}' if detail else ''))
 
 
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def main():
     manifest = json.load(open(os.path.join(ROOT, 'manifest.json'), encoding='utf-8'))
     themes = manifest['themes']
+    frame_meta = manifest['frame']
 
-    print('\n1. 尺寸与路径')
-    bad_size, missing = [], []
+    print('\n1. 交付 GIF 存在性与命名约定')
+    missing, naming = [], []
     for t in themes:
-        for key in ('sheet_opaque', 'sheet_alpha'):
-            p = os.path.join(ROOT, t[key])
-            if not os.path.exists(p):
-                missing.append(p)
-                continue
-            w, h = Image.open(p).size
-            if (w, h) != (FW * t['frame_count'], FH):
-                bad_size.append(f"{t['id']}:{key}={w}x{h}")
-        for f in t['frames']:
-            for key in ('png', 'alpha'):
-                p = os.path.join(ROOT, f[key])
-                if not os.path.exists(p):
-                    missing.append(p)
-                elif Image.open(p).size != (FW, FH):
-                    bad_size.append(f"{t['id']}:{f[key]}")
-    check('所有 sheet / 单帧路径存在', not missing, ', '.join(missing[:3]))
-    check(f'sheet 尺寸 = 320×{t["frame_count"] if False else ""}帧宽，单帧 320×364', not bad_size, ', '.join(bad_size[:3]))
+        p = os.path.join(ROOT, t['gif'])
+        if not os.path.exists(p):
+            missing.append(t['gif'])
+        elif t['gif'] != f"gif/{t['id']}_32.gif":
+            naming.append(f"{t['id']}:{t['gif']}")
+    check(f'{len(themes)} 主题 GIF 全部在库且符合 {{theme}}_32.gif 约定',
+          not missing and not naming, ', '.join((missing + naming)[:3]))
 
-    print('\n2. sheet 与单帧像素一致')
-    diff = []
+    print('\n2. GIF 尺寸 / 帧数 / 逐帧时长 / 透明索引')
+    bad_size, bad_frames, bad_dur, bad_alpha = [], [], [], []
     for t in themes:
-        op = np.asarray(Image.open(os.path.join(ROOT, t['sheet_opaque'])).convert('RGB'))
-        al = np.asarray(Image.open(os.path.join(ROOT, t['sheet_alpha'])).convert('RGBA'))
-        for i, f in enumerate(t['frames']):
-            cell_o = op[:, i * FW:(i + 1) * FW]
-            cell_a = al[:, i * FW:(i + 1) * FW]
-            one_o = np.asarray(Image.open(os.path.join(ROOT, f['png'])).convert('RGB'))
-            one_a = np.asarray(Image.open(os.path.join(ROOT, f['alpha'])).convert('RGBA'))
-            if not np.array_equal(cell_o, one_o) or not np.array_equal(cell_a, one_a):
-                diff.append(f"{t['id']}#{i + 1}")
-    check('12 个主题 × 全部帧：sheet 切片与单帧像素 diff = 0', not diff, ', '.join(diff[:5]))
-
-    print('\n3. alpha 边缘洁净度')
-    ring_bad, bottom_bg, orphan_bad = [], [], []
-    for t in themes:
-        al = np.asarray(Image.open(os.path.join(ROOT, t['sheet_alpha'])).convert('RGBA')).astype(np.float32)
-        for i in range(t['frame_count']):
-            c = al[:, i * FW:(i + 1) * FW]
-            a = c[..., 3]
-            edge = int((a[:2, :] > 8).sum() + (a[:, :2] > 8).sum() + (a[:, -2:] > 8).sum())
-            if edge:
-                ring_bad.append(f"{t['id']}#{i + 1}={edge}")
-            bot = a[-2:, :]
-            dist = np.linalg.norm(c[-2:, :, :3] - BG, axis=2)
-            n = int(((bot > 8) & (dist < 22)).sum())
-            if n:
-                bottom_bg.append(f"{t['id']}#{i + 1}={n}")
-            # 底部两行必须「上方有支撑」：否则是原图最底部的浅色残留线，
-            # 在深色背景上会显示为一条淡淡的横线（人物身体本身不会悬空）
-            orphan = 0
-            for r in (FH - 2, FH - 1):
-                orphan += int(((a[r] > 8) & ~(a[r - 1] > 8)).sum())
-            if orphan:
-                orphan_bad.append(f"{t['id']}#{i + 1}={orphan}")
-    check('上 / 左 / 右 2px 环内无残留不透明像素', not ring_bad, ', '.join(ring_bad[:5]))
-    check('底部 2 行无背景色残留（人物身体保留）', not bottom_bg, ', '.join(bottom_bg[:5]))
-    check('底部 2 行无悬空残留（深色背景下不出横线）', not orphan_bad, ', '.join(orphan_bad[:5]))
-
-    print('\n4. 透明区颜色（防缩放暗边）')
-    dark = []
-    for t in themes:
-        al = np.asarray(Image.open(os.path.join(ROOT, t['sheet_alpha'])).convert('RGBA')).astype(np.float32)
-        a = al[..., 3]
-        trans = a == 0
-        if trans.sum() == 0:
+        p = os.path.join(ROOT, t['gif'])
+        if not os.path.exists(p):
             continue
-        mean_rgb = [float(al[..., c][trans].mean()) for c in range(3)]
-        if max(mean_rgb) < 40:
-            dark.append(f"{t['id']}:{[round(v) for v in mean_rgb]}")
-    check('透明区 RGB 已做颜色外扩（非黑）', not dark, ', '.join(dark[:3]))
+        im = Image.open(p)
+        if im.size != (FW, FH):
+            bad_size.append(f"{t['id']}={im.size[0]}x{im.size[1]}")
+        n = getattr(im, 'n_frames', 1)
+        if n != FRAME_COUNT:
+            bad_frames.append(f"{t['id']}={n}")
+        total = 0
+        for i in range(n):
+            im.seek(i)
+            total += im.info.get('duration', 0)
+        if abs(total - t['total_ms']) > DURATION_TOLERANCE_MS:
+            bad_dur.append(f"{t['id']}={total}ms(期望{t['total_ms']}ms)")
+        im.seek(0)
+        if 'transparency' not in im.info:
+            bad_alpha.append(t['id'])
+    check(f'全部 GIF 尺寸 = {FW}×{FH}', not bad_size, ', '.join(bad_size[:3]))
+    check(f'全部 GIF 帧数 = {FRAME_COUNT}', not bad_frames, ', '.join(bad_frames[:3]))
+    check(f'逐帧时长总和 ≈ {TOTAL_MS}ms（±{DURATION_TOLERANCE_MS}ms 容差）',
+          not bad_dur, ', '.join(bad_dur[:3]))
+    check('全部 GIF 带透明索引（直挂任意背景无白底）', not bad_alpha, ', '.join(bad_alpha[:3]))
 
-    print('\n5. GIF 帧数')
-    gif_bad = []
+    print('\n3. sha256 对照 POC 冻结指纹（落包一致性门禁）')
+    bad_hash, no_base = [], []
     for t in themes:
-        n = Image.open(os.path.join(ROOT, t['gif'])).n_frames
-        if n != t['frame_count']:
-            gif_bad.append(f"{t['id']}:{n}")
-        if t.get('loop_gif'):
-            ln = Image.open(os.path.join(ROOT, t['loop_gif'])).n_frames
-            if ln != len(t.get('pingpong_order', [])):
-                gif_bad.append(f"{t['id']}:loop={ln}")
-    check('GIF 帧数与主题帧数一致（ping-pong 为 14 帧）', not gif_bad, ', '.join(gif_bad[:5]))
-
-    print('\n6. 16 帧 v4 稳定化指标')
-    st_bad = []
-    for t in themes:
-        if t['frame_count'] != 16:
+        src = os.path.join(ROOT, t['gif'])
+        base = POC_BASELINE_SHA256.get(t['id'])
+        if not base:
+            no_base.append(t['id'])
             continue
-        s = t.get('stabilization', {})
-        if s.get('method_version') != 'v4-piecewise-uniform':
-            st_bad.append(f"{t['id']}:method")
-        if s.get('target_top') != 62 or s.get('target_bottom') != 363:
-            st_bad.append(f"{t['id']}:anchor")
-        if set(s.get('body_bottoms', [])) != {363.0}:
-            st_bad.append(f"{t['id']}:bottoms={set(s.get('body_bottoms', []))}")
-        lo, hi = s.get('face_scale_range', [0, 9])
-        if not (0.90 <= lo and hi <= 1.10):
-            st_bad.append(f"{t['id']}:face={lo}~{hi}")
-        dev = s.get('lighting_match', {}).get('max_gain_deviation', 9)
-        if dev > 0.15:
-            st_bad.append(f"{t['id']}:gain={dev}")
-        rep = os.path.join(ROOT, s.get('report', ''))
-        if not os.path.exists(rep):
-            st_bad.append(f"{t['id']}:report 缺失")
-    check('锚点 / 底部触底 / 人脸等比范围 / 光影偏差 / 报告文件', not st_bad, ', '.join(st_bad[:5]))
+        if sha256(src) != base:
+            bad_hash.append(t['id'])
+    check('6 主题 sha256 与 POC 验证基线指纹一致', not bad_hash and not no_base,
+          ', '.join((bad_hash + [f'{i}:基线缺失' for i in no_base])[:3]))
+
+    print('\n4. WebP 留档在库且尺寸自洽')
+    bad_webp = []
+    for t in themes:
+        p = os.path.join(ROOT, t['webp_archive'])
+        if not os.path.exists(p):
+            bad_webp.append(f"{t['id']}:缺失")
+            continue
+        im = Image.open(p)
+        w, h = frame_meta.get('archive_sheet_width'), frame_meta.get('archive_sheet_height')
+        if im.size != (w, h):
+            bad_webp.append(f"{t['id']}={im.size[0]}x{im.size[1]}")
+    check(f"全部 WebP 留档在库且尺寸 = {frame_meta.get('archive_sheet_width')}×"
+          f"{frame_meta.get('archive_sheet_height')}（2 行 × 16 列留档 sheet）",
+          not bad_webp, ', '.join(bad_webp[:3]))
+
+    print('\n5. manifest 元数据自洽')
+    bad_meta = []
+    for t in themes:
+        if t['frame_count'] != FRAME_COUNT or t['fps'] != 6.4 \
+                or t['total_ms'] != TOTAL_MS or t.get('loop') is not True:
+            bad_meta.append(f"{t['id']}:theme_meta")
+    if frame_meta.get('width') != FW or frame_meta.get('height') != FH \
+            or frame_meta.get('count') != FRAME_COUNT:
+        bad_meta.append('frame:global')
+    if manifest.get('version') != '3.0.0':
+        bad_meta.append(f"version={manifest.get('version')}")
+    check('主题与全局 frame 段元数据自洽（32 帧 / 6.4fps / 5s / loop / v3.0.0）',
+          not bad_meta, ', '.join(bad_meta[:4]))
 
     print(f"\n{'ALL PASS' if failed == 0 else 'FAILED'}  passed={passed} failed={failed}")
     return 0 if failed == 0 else 1
