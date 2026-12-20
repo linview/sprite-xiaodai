@@ -3,20 +3,20 @@ id: "STORY-1-02"
 epic_id: "EPIC-1"
 title: "发布档与演示页（release 适配 + 主仓 demo 切换 + 版本历史）"
 description: "tools/release.py 适配 GIF 档三档组装 + 主仓 index/preview 页切守成形态 + README 版本历史记 v0.3.0，issue #4 闭环"
-status: "IN_REVIEW"
+status: "COMPLETED"
 priority: "P1"
 story_points: 2
 assignee: "linview"
 start_date: "2026-12-20"
 target_date: "2026-12-22"
-completed_date: ""
-verified_by: ""
-verification_date: ""
-verification_evidence: []
+completed_date: "2026-12-20"
+verified_by: "QA 对抗验收（两轮 PASS with notes，独立 Agent）"
+verification_date: "2026-12-20"
+verification_evidence: ["1773478", "8b29bbb", "dac5507", "387e95c", "6340a15"]
 dependencies:
   - "STORY-1-01"
 tags: ["v0.3.0", "release", "demo"]
-version: "1.3"
+version: "1.4"
 created_at: "2026-12-20"
 updated_at: "2026-12-20"
 ---
@@ -44,7 +44,7 @@ updated_at: "2026-12-20"
 - [x] `python3 tools/release.py --zip` 预检/组装/自检全过，产出三档 + RELEASE.json
 - [x] 主仓两演示页守成形态可用（消息驱动 + 主题按钮 + 事件 log）
 - [x] README 版本历史含 v0.3.0 行；使用文档接入示例 = design §4.7
-- [ ] GitHub Release v3.0.0 发布，issue #4 评论闭环（→ Phase 6：PR merge 后打 tag 出 Release，见下方收口跟踪）
+- [x] GitHub Release v3.0.0 发布，issue #4 评论闭环（Release @ main merge commit `6340a15`，Latest，资产 sha256 与 `dist/RELEASE.json` 一致；issue #4 闭环评论后 CLOSED）
 - [x] POC 临时产物清理完成（保留基线仍在库，POC README §八 处置约定同步收口）
 
 ### 测试标准（按实现阶段）
@@ -66,7 +66,7 @@ updated_at: "2026-12-20"
 **任务**：
 - [x] 主仓 demo 页切换 + 浏览器实测（E2E 18/18）
 - [x] README/使用文档/发布SOP/releases 归档 v3 全量换轨（badge、获取表格、API 速览、版本历史 v3.0.0 行）
-- [ ] GitHub Release v3.0.0 + issue #4 闭环（Phase 6：merge 后执行）
+- [x] GitHub Release v3.0.0 + issue #4 闭环（Phase 6 执行完毕：PR #5 merge `6340a15` → Release v3.0.0 Latest + 两 zip + sha256 → issue #4 评论闭环 CLOSED）
 - [x] POC 临时产物清理 + POC README §八 收口（git rm 六项：arm-fallback / assets/gif / arm-c / manifest_v3_fragment.json / stable_frames.json / import_v3_assets.py；字节基线升级为 verify_assets.py `POC_BASELINE_SHA256` 指纹常量，门禁不降级）
 
 **预期产出**：v3.0.0 发布档 zip + 线上演示页 + issue #4 closed
@@ -85,7 +85,7 @@ updated_at: "2026-12-20"
 | **[QA]** 独立对抗验收（一轮） | **PASS with notes**——门禁/E2E 22 断言/UAT 3/3/POC 清理/落档诚实度全部独立复现，无验证造假 | 发现 M1/M2（使用文档虚构 null 回退 + 触发示例假命中，已随归档 zip）+ m1–m9 文档失真 → [ISSUE-20261220-002](../issues/issue-20261220-002-qa-doc-contract-fictions.md) |
 | **[QA]** 二轮修复回归 | 修复 commit `dac5507`：文档行为断言 36 条 Node 实测全 PASS + `release.py --zip` 全链复跑全过 + 归档重打（bot 档 docs 与 dist 逐文件一致、xiaodai.js 指纹 b88d925c 不变） | GitHub Release 发布前假契约已清除，Phase 6 出档无阻 |
 
-**遗留到 Phase 6（PR merge 后执行）**：GitHub Release v3.0.0（tag 指向 main 合并 commit，gh release create --latest + zip 资产 + sha256 校验和）→ issue #4 闭环评论（release 链接）→ issue-20261220-001 / issue-20261220-002 转 CLOSED → Epic AC 全勾收口。
+**Phase 6 收口（2026-12-20 执行完毕）**：PR #5 merge（main `6340a15`）→ GitHub Release v3.0.0（Latest，min/bot 两 zip + sha256 资产，digest 与 `dist/RELEASE.json` 一致）→ issue #4 闭环评论后 CLOSED → issue-20261220-001 / issue-20261220-002 转 CLOSED → Epic AC 全勾收口。
 
 ## 依赖关系
 
