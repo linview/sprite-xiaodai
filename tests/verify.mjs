@@ -126,18 +126,21 @@ check('空串 / 纯空白 → waiting 兜底（score 0）',
   classifyMessage('   ').emotion === 'waiting');
 
 section('4. 守界反例：高危单字不误抢');
-/* 高危单字（错/累/烦/难/忙/困）刻意不收——防「不错/累加/麻烦/好难/帮忙/困难」误报；
+/* 高危单字（错/累/烦/难/忙/困/急）刻意不收——防「不错/累加/麻烦/好难/帮忙/困难/别急」误报
+ * （ISSUE-20261220-001 D1：「急」曾裸收致「不急，慢慢来」落崩溃中，已删词组化）；
    含工作词的句子落 working 是正确归类，断言的是不误抢 overwhelmed/apologizing。 */
 const GUARD = [
   ['今天天气不错', 'waiting'], ['累加一下数据', 'working'], ['帮个忙呗', 'waiting'],
-  ['好难啊，怎么办', 'confused'], ['麻烦你传个文件', 'working'], ['困难户的认定标准', 'waiting']
+  ['好难啊，怎么办', 'confused'], ['麻烦你传个文件', 'working'], ['困难户的认定标准', 'waiting'],
+  ['不急，慢慢来', 'waiting'], ['别急，文件马上处理好', 'working']
 ];
 let guardBad = [];
 for (const [text, want] of GUARD) {
   const got = classifyMessage(text);
   if (got.emotion !== want) guardBad.push(`${text}→${got.emotion}(${want} 期望)`);
 }
-check('守界反例 6 条全部不误抢', guardBad.length === 0, guardBad.join(', '));
+check('守界反例 8 条全部不误抢', guardBad.length === 0, guardBad.join(', '));
+check('急迫词组化后「急死了」仍可达 overwhelmed', classifyMessage('急死了，快点交').emotion === 'overwhelmed');
 check('位次权重生效：道歉位次高于工作（「弄错了，改一下」落 apologizing 而非 working）',
   classifyMessage('弄错了，改一下').emotion === 'apologizing');
 
@@ -233,8 +236,9 @@ section('8. 排队语义：预载中后写覆盖（issue #2 回归语义延续�
   bot.on('reaction', (e) => reactions.push(e));
   const result = bot.reactToMessage('这是什么意思？');
   const r = reactions[0];
-  check('reactToMessage 返回识别结果 { emotion, matched, score }',
-    result.emotion === 'confused' && result.matched === '什么意思' && result.score > 0);
+  check('reactToMessage 返回识别结果 { emotion, matched, score, from }（§4.3 四键契约）',
+    result.emotion === 'confused' && result.matched === '什么意思' && result.score > 0 &&
+    result.from === 'waiting');
   check('reaction 事件载荷字段完整（text/emotion/matched/score/from）',
     !!r && r.text === '这是什么意思？' && r.emotion === 'confused' && r.matched === '什么意思' &&
     r.score === result.score && r.from === 'waiting');
