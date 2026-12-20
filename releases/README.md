@@ -15,9 +15,9 @@
 
 | 档位 | 体积 | 内容 | 归档位置 |
 |---|---|---|---|
-| `release-min` | **4.5 MB** | `xiaodai.js` + `gif/`（6 张守成 GIF）+ 裁剪清单 + 轻量 README | `v3.0.0/release-min/` |
-| `release-min-bot` | **4.6 MB** | min + 两个演示页 + 文档正文 | `v3.0.0/release-min-bot/` |
-| `release-full` | 33 MB | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 未归档，需要时一条命令重建 |
+| `release-min` | **4.7 MB** | `xiaodai.js` + `gif/`（6 张守成 GIF）+ 裁剪清单 + 轻量 README | `v3.0.0/release-min/` |
+| `release-min-bot` | **4.9 MB** | min + 两个演示页 + 文档正文 | `v3.0.0/release-min-bot/` |
+| `release-full` | 34.8 MB | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 未归档，需要时一条命令重建 |
 
 `release-full` 不进归档：它是工程仓 `gif/` + `docs/` 的原样投影，由 `python3 tools/release.py --zip` 重建，结果逐字节稳定。
 
@@ -31,15 +31,15 @@ releases/
       gif/*_32.gif  ×6                # 守成 GIF（320×364，透明背景，5s 循环）
       manifest.json                   # 同内容清单，仅供排查
       README.md                       # 轻量包说明（v3 接入示例）
-    xiaodai-sprite-min.zip            # 4.46 MB
+    xiaodai-sprite-min.zip            # 4.67 MB
 
     release-min-bot/                  # 演示交付：开箱即看 Reaction Bot
       （min 全部内容）
       index.html                      # 演示首页（#/ 总览、#/bot Reaction Bot）
       preview-reaction-bot.html       # 独立 Reaction Bot 演示页
-      docs/*.md  ×5                   # 使用 / 开发 / 研发纪实 / 发布 SOP / WebP 留档说明
+      docs/*.md  ×4                   # 使用 / 开发 / 研发纪实 / 发布 SOP
       docs/images/*.svg  ×5           # 矢量配图（过程截图 PNG 未打包）
-    xiaodai-sprite-min-bot.zip        # 4.52 MB
+    xiaodai-sprite-min-bot.zip        # 4.74 MB
 ```
 
 ## 各档差异（选之前先看这个）
@@ -48,7 +48,7 @@ releases/
 |---|---|---|
 | 运行时（`xiaodai.js` + `gif/`） | ✅ | ✅ |
 | 演示页面 | ❌ | ✅ 两个 |
-| 文档 | ❌（包内轻量 README） | ✅ 五份 md + 5 张 SVG |
+| 文档 | ❌（包内轻量 README） | ✅ 四份 md + 5 张 SVG |
 | 清单 `webp_archive` | 已裁剪（留档引用不悬空） | 已裁剪 |
 
 纯后端/嵌入接入、自己会写页面，选 `release-min`；要开箱演示给非技术同学看，选 `release-min-bot`。

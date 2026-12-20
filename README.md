@@ -59,9 +59,9 @@ python3 -m http.server 8000
 
 | 方式 | 说明 |
 |---|---|
-| **轻量交付**（推荐） `4.5 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.0.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
-| **演示交付** `4.6 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.0.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
-| **标准交付** `37 MB` | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip` |
+| **轻量交付**（推荐） `4.7 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.0.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
+| **演示交付** `4.9 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.0.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
+| **标准交付** `34.8 MB` | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip` |
 | **完整工程仓** | `git clone`，含 v2 帧驱动留档素材与插值管线，是唯一事实来源 |
 
 三档差异详见 [docs/发布SOP.md](docs/发布SOP.md)；全部发布档见 [Releases](https://github.com/linview/sprite-xiaodai/releases)。
@@ -78,7 +78,7 @@ python3 -m http.server 8000
 | `request({ emotion })` | 业务事件直接切主题（排队后写覆盖） |
 | `setEmotion(id)` | 手动切主题 |
 | `preloader.warmup(cb)` | 全 6 主题暖机，之后切换零等待零闪白 |
-| `on(evt, fn)` / `off(evt, fn)` | 事件订阅（`emotion` / `error`） |
+| `on(evt, fn)` / `off(evt, fn)` | 事件订阅（`reaction` / `emotion` / `error`） |
 | `getState()` / `destroy()` | 状态查询与生命周期 |
 
 ### `XiaodaiAgent` —— 播放器
