@@ -35,6 +35,7 @@ updated_at: "2026-12-20"
 2. **主仓演示页切换**：`index.html` / `preview-reaction-bot.html` 切守成 GIF 形态（消息输入 / 主题按钮 / 事件 log 与 POC arm-fallback 页同框架）。
 3. **文档与版本闭环**：README 版本历史记 v0.3.0（issue #4 闭环描述）；`docs/使用文档.md` 接入示例按 design §4.7 使用方式更新；GitHub Release v3.0.0 按 `docs/发布SOP.md` 流程出档。
 4. **issue #4 闭环**：验收后 issue 评论附 v3.0.0 release 链接。
+5. **POC 临时产物清理（Epic 收口尾巴，2026-12-20 裁决落档）**：STORY-1-01 运行时正式化合入后，清理 `docs/analysis/poc_32frame_adoption/` 被正式交付取代的临时产物——清理候选与保留基线见 [POC README §八](../../analysis/poc_32frame_adoption/README.md)（候选：arm-fallback demo / assets/gif 冗余副本 / arm-c 出局臂 / manifest_v3_fragment.json / stable_frames.json；基线：两份 README 结论报告、arm-b1 终裁归因存档、WebP sheets），边界按验收者拍板 `git rm` 执行，README §八 同步收口。
 
 ## 验收标准
 
@@ -44,6 +45,7 @@ updated_at: "2026-12-20"
 - [ ] 主仓两演示页守成形态可用（消息驱动 + 主题按钮 + 事件 log）
 - [ ] README 版本历史含 v0.3.0 行；使用文档接入示例 = design §4.7
 - [ ] GitHub Release v3.0.0 发布，issue #4 评论闭环
+- [ ] POC 临时产物清理完成（保留基线仍在库，POC README §八 处置约定同步收口）
 
 ### 测试标准（按实现阶段）
 
@@ -63,6 +65,7 @@ updated_at: "2026-12-20"
 **任务**：
 - [ ] 主仓 demo 页切换 + 浏览器实测
 - [ ] README/使用文档/Release/issue #4 闭环
+- [ ] POC 临时产物清理 + POC README §八 收口
 
 **预期产出**：v3.0.0 发布档 zip + 线上演示页 + issue #4 closed
 

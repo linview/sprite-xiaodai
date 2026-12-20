@@ -92,3 +92,12 @@ proposal：[research_32frame_adoption_v2.md](../research_32frame_adoption_v2.md)
 **承接**：交付方案与对外接口协议升版至 [../../design/system_architecture_v3.0.md](../../design/system_architecture_v3.0.md)（§4 对外接口协议为 S2 运行时正式化的契约）；v2.0 归档于 [../../design/archive/system_architecture_v2.0_20261220.md](../../design/archive/system_architecture_v2.0_20261220.md)。
 
 **词表 round-2（终裁后随即完成的响应层增强）**：本地实测 41 真实场景 83% 漏报 → 6 主题词表全增强（两臂同步）→ 45/45 样本全命中 + 高危守界不破 + verify-b1 17/17。词表定稿收录 design v3.0 §3.2。
+
+## 八、目录处置约定（2026-12-20 裁决）
+
+**裁决**：本目录全部内容**暂时保留入库**，作为 design v3.0 与 EPIC-1（STORY-1-01 / STORY-1-02）实施期的证据基线（运行时蓝本 / sha256 对照 / 终裁归因对照）；**正式实现（运行时正式化）合入后，POC 临时产物必须清理**——清理义务已落档 [STORY-1-02 Epic 收口任务](../../scrum/story/story-1-02-release-demo.md)：
+
+- **清理候选**（被正式交付取代后冗余）：`demo/arm-fallback/`（蓝本已移植 src/）、`demo/assets/gif/`（素材已落包）、`demo/arm-c/`（出局臂）、`manifest_v3_fragment.json`（POC 草稿）、`stable_frames.json`（POC 帧稳定度中间数据）；`tools/import_v3_assets.py` 同批评估（POC 导入工具，正式落包不再经它）
+- **保留基线**：本 README 与 `demo/README.md`（结论报告与盲评裁决记录）、`demo/arm-b1/`（终裁归因实物对照，后续重启研究起点）、`assets/sheets/` WebP（终裁明确「素材保留」）
+
+清理边界以实施时验收者最终拍板为准；执行后本节同步收口记录。
