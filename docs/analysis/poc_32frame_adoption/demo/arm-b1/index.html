@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>xiaodai POC · B1 臂（JitterLoop 环播扰动）</title>
+<title>xiaodai POC · B1 臂存档（JitterLoop 已出局）</title>
 <style>
   body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; padding: 24px; background: #f4f6fa; color: #1c2733; transition: background .4s; }
   body.dark { background: #12161f; color: #d7dee8; }
@@ -29,8 +29,8 @@
 </head>
 <body>
 <div class="panel">
-  <h1>B1 臂（arm-b1）：32 帧顺序环播 + JitterLoop 循环扰动</h1>
-  <div class="sub">v0.3.0 定案版（design v2.0 §4）：顺序环播为基线，叠加轻扰动——窄跳变（幅度 ±2~3，`jumpMax` 默认 3，可调 0~1 关闭）、每轮 ±8% 速率、top-8 高稳定帧凝视停顿；主题切换在 top-8 边界落地（换 sheet 零闪白，新主题帧 1 锚点起播）。识别词表为 6 主题增强版（§3.2）。</div>
+  <h1>B1 臂（arm-b1）：JitterLoop 行为层存档（已出局，对照用）</h1>
+  <div class="sub">行为层路线存档页（终裁 2026-12-20 出局，参数存档于 design v2.0 §4）：32 帧顺序环播 + 窄跳变/速率/凝视停顿扰动。验收者终裁「自行编排执行序列的抽帧/跳帧现象太严重，目前可能不太好解决」——本期交付回到按主题播放 .gif（见 arm-fallback），本页仅供后续重启研究时对照，不进交付。</div>
   <div id="stage" class="stage" aria-label="xiaodai 情绪精灵"></div>
   <div id="status">…</div>
   <div class="row">
