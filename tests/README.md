@@ -5,8 +5,8 @@
 ## 快速运行
 
 ```bash
-node tests/verify.mjs           # 运行时逻辑校验（41 项，Node ≥ 16，无第三方依赖）
-python3 tests/verify_assets.py  # 素材像素级校验（9 项，需 Pillow / numpy / scipy；校验对象为 v2 留档 PNG sheet）
+node tests/verify.mjs           # 运行时逻辑校验（42 项，Node ≥ 16，无第三方依赖）
+python3 tests/verify_assets.py  # 素材门禁（8 项，需 Pillow；校验对象为 v3 守成 GIF 档）
 ```
 
 两个脚本的根目录定位都基于「脚本自身位置向上两级」，从任意 cwd 调用均可。
@@ -21,7 +21,7 @@ python3 tests/verify_assets.py  # 素材像素级校验（9 项，需 Pillow / n
 | **API**（接口契约） | `verify.mjs` §8：`reactToMessage` 返回四键契约 `{emotion, matched, score, from}`（§4.3）、`reaction` 事件载荷字段（text/emotion/matched/score/from） | 公开接口的返回值与事件载荷 | 并入 UT 项 |
 | **SIT**（组件集成） | `verify.mjs` §8：排队后写覆盖语义（同 tick 双写 pending 只留最后 / 被覆盖目标预载完成不落地 / 最新目标落地且状态一致）——issue #2 回归语义在 v3 的延续 | 状态机不变量（单槽位 pending 后写覆盖） | 适中 |
 | **回归专项** | `verify.mjs` §4：ISSUE-20261220-001 D1（词表裸「急」误报：「不急，慢慢来」必须落 waiting、「急死了」词组化后仍可达 overwhelmed） | 已修复缺陷的复现场景必须通过 | 并入 UT 项 |
-| **素材门禁** | `verify_assets.py`：校验 v2 留档 PNG sheet（尺寸 / sheet 与单帧逐像素一致 / alpha 边缘洁净 / v4 稳定化指标）。v3 运行时主素材是 `gif/{theme}_32.gif`，其字节基线由 POC 留档 `docs/analysis/poc_32frame_adoption/demo/assets/gif/` 承担（`verify.mjs` §2 校验在库存在性） | 像素级精确比对 + 字节级 sha256 | 9 项 |
+| **素材门禁** | `verify_assets.py`：校验 v3 守成 GIF（存在性与命名约定 / 尺寸 320×364 / 帧数 32 / 逐帧时长总和 ≈5s / 透明索引 / sha256 对照 POC 冻结指纹 / WebP 留档在库且尺寸自洽 / manifest 元数据自洽）。字节基线为内联指纹常量（POC 验证期冻结，`POC_BASELINE_SHA256`） | 规格精确值 + 字节级 sha256 | 8 项 |
 | **E2E**（端到端） | 浏览器实测三入口（消息驱动 reactToMessage / 主题按钮 request / 暖机后切换零闪白）——STORY-1-02 验收范围；CI 组装发布 GitHub Pages（校验失败不部署） | 用户可见页面行为 | 较少 |
 | **UAT**（验收） | 在线演示 https://linview.github.io/sprite-xiaodai/ （首页 `#/` + `#/bot`）人工体验 | 用户感知的动画质量 | 最少 |
 
@@ -33,9 +33,9 @@ python3 tests/verify_assets.py  # 素材像素级校验（9 项，需 Pillow / n
 
 | 证据 | 位置 | 被谁消费 |
 |---|---|---|
-| v4 稳定化报告（6 份 JSON） | `interp-experiment/*_16_stable_v4_report.json` | `manifest.json` `stabilization` 引用；`verify_assets.py` §6 读取指标 |
-| 插值上游原图（49 张 halfway） | `interp-experiment/raw/` | v2 素材管线 ③ 的输入（重跑入口） |
-| 主题网格原图 | `raw/` | v2 素材管线 ① 的输入（重跑入口） |
-| v3 GIF 字节基线 | `docs/analysis/poc_32frame_adoption/demo/assets/gif/`（POC 留档） | `gif/{theme}_32.gif` 落包 sha256 对照（STORY-1-01 已逐文件验证一致） |
+| v4 稳定化报告（6 份 JSON） | `interp-experiment/*_16_stable_v4_report.json` | v2 留档（校验器随 v2.0.2 退役，git 历史可溯） |
+| 插值上游原图（49 张 halfway） | `interp-experiment/raw/` | v2 素材管线 ③ 的输入（管线已封存留档） |
+| 主题网格原图 | `raw/` | v2 素材管线 ① 的输入（管线已封存留档） |
+| v3 GIF 字节基线 | `tests/verify_assets.py` `POC_BASELINE_SHA256` 指纹常量 | `gif/{theme}_32.gif` 落包 sha256 对照（STORY-1-01 逐文件验证一致后由 POC 冗余副本升级为常量，STORY-1-02 POC 清理） |
 | WebP 终裁留档 | `docs/analysis/poc_32frame_adoption/assets/sheets/` | `manifest.json` `webp_archive` 引用（`verify.mjs` §2 校验在库） |
 | 定版交付归档 | `releases/` | 发布基线对照（README 获取链接指向） |
