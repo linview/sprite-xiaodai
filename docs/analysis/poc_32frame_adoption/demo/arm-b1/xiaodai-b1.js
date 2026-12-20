@@ -65,7 +65,9 @@
   /* —— JitterLoop 参数默认档（proposal H6）—— */
   var BASE_MS = 156;                    /* 基础帧时长 */
   var RATE_SPAN = 0.08;                /* 每轮速率因子 ±8% */
-  var JUMP_MIN = 2, JUMP_MAX = 10;      /* 跳变近相位幅度约束（内容差兜底） */
+  /* 跳变近相位幅度约束：默认窄跳变档 jumpMax=3（design v2.0 §4 定案，盲评 ±10 档有跳帧感收窄而来），
+     0~1 = 关闭跳变；10 为 POC 宽档，仅经 opt.jumpMax / URL 显式指定可达（对照用） */
+  var JUMP_MIN = 2, DEFAULT_JUMP_MAX = 3;
   var PAUSE_MIN = 300, PAUSE_MAX = 900;/* 凝视停顿时长区间 */
   var DEFAULT_JUMP = 0.25;
   var DEFAULT_PAUSE = 0.15;
@@ -98,9 +100,10 @@
   Object.keys(TOP8).forEach(function (k) { Object.freeze(TOP8[k]); });
   Object.freeze(STABLE.waiting);
 
-  /* 中英文规则：骨架与 v2.0.x classifyMessage 同源（src/xiaodai-reaction-bot.js），
-     但 overwhelmed 词表已扩充（盲评反馈：疲惫/无语/心累/无奈等场景原先全部漏回 waiting），
-     persona.classifier 可整体覆盖。高危单字（累/烦/难）刻意不收，避免「累加/麻烦/好难」误报。 */
+  /* 中英文规则 v0.3.0 增强版（design/system_architecture_v2.0.md §3.2 定案）：
+     6 主题全增强——apologizing/confused/working/answering 扩词、overwhelmed 冻结 POC 扩充版、
+     waiting 新增显式待机词（位次最低 i=5，加成 1，兜底语义不变）。评分 = 匹配词长 + 位次权重，
+     persona.classifier 可整体覆盖。高危单字（累/烦/难）刻意不收，防「累加/麻烦/好难」误报。 */
   function classifyMessage(text, customClassifier) {
     if (typeof customClassifier === 'function') {
       var custom = customClassifier(String(text == null ? '' : text)) || {};
@@ -113,11 +116,12 @@
     var s = String(text == null ? '' : text).toLowerCase().trim();
     if (!s) return { emotion: 'waiting', matched: '', score: 0 };
     var rules = [
-      { emotion: 'apologizing', re: /(抱歉|对不起|不好意思|失误|我的锅|sorry|apologize|apology)/i },
+      { emotion: 'apologizing', re: /(抱歉|对不起|不好意思|失误|我的锅|搞错了|弄错了|写错了|漏了|误会了|这锅我背|失手|是我问题|sorry|apologize|apology)/i },
       { emotion: 'overwhelmed', re: /(崩溃|崩了|受不了|太累|好累|心累|累死|累趴|疲惫|乏力|压力|顶不住|急|紧急|炸了|救命|别催|无语|服了|麻了|裂开|破防|无奈|唉|叹气|难搞|搞不定|没辙|没办法了|摆烂|躺平|不想干|干不动|烦死|好烦|太烦|烦躁|心塞|心态崩|urgent|asap|stressed|overwhelm)/i },
-      { emotion: 'confused', re: /(\?|？|不懂|不明白|奇怪|什么叫|为什么|怎么回事|怎么弄|what|why|how|confus|unclear)/i },
-      { emotion: 'working', re: /(代码|文件|表格|运行|生成|处理|执行|分析|汇总|写入|查一下|任务|工作|code|file|run|build|analyz|task)/i },
-      { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|hello|hi |explain|answer|tell me)/i }
+      { emotion: 'confused', re: /(\?|？|不懂|不明白|没看懂|看不懂|搞不懂|啥意思|疑惑|纳闷|奇怪|什么叫|为什么|怎么回事|怎么弄|what|why|how|confus|unclear)/i },
+      { emotion: 'working', re: /(代码|文件|表格|运行|生成|处理|执行|分析|汇总|写入|查一下|任务|工作|跑一下|改一下|修一下|调一下|检查|部署|发布|打包|整理|排期|推进|code|file|run|build|analyz|task)/i },
+      { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|说说|讲讲|聊聊|总结一下|怎么说|科普|hello|hi |explain|answer|tell me)/i },
+      { emotion: 'waiting', re: /(等等|稍等|先这样|没事了|不用了|待机)/i }
     ];
     var best = { emotion: 'waiting', matched: '', score: 0 };
     for (var i = 0; i < rules.length; i++) {
@@ -190,7 +194,7 @@
     this.pause = this.opt.pause == null ? DEFAULT_PAUSE : clamp01(this.opt.pause);
     /* 跳变幅度上限（盲评反馈：跳帧感 → URL/滑杆调窄验证连贯性；<2 时 _pickJumpTarget
        候选为空返回 null，自动退回顺序播放 = 关闭跳变，机制零改动） */
-    this.jumpMax = Math.max(0, numOr(this.opt.jumpMax, JUMP_MAX));
+    this.jumpMax = Math.max(0, numOr(this.opt.jumpMax, DEFAULT_JUMP_MAX));
     this.liveliness = this.opt.liveliness == null ? DEFAULT_LIVELINESS : clamp01(this.opt.liveliness);
     this.speed = Math.max(0.05, numOr(this.opt.speed, 1) || 1); /* demo 时间缩放（URL ?speed=） */
 

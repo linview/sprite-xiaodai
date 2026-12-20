@@ -1,9 +1,9 @@
 # v3.0.0 素材换代与行为层重构：视频内容真实感路线
 
-**status**: proposal
+**status**: adopted
 **created**: 2026-12-20
 **supersedes**: v1（research_32frame_adoption.md，已按项目负责人指示移除，沿革存于 git 历史；v1 以「保住 v2.0.x 短语编排」为前提，核心目标重锚定后整篇重写，实测数据全部继承）
-**adopted_by**: （采纳时回填）
+**adopted_by**: system_architecture_v2.0.md（产品里程碑 v0.3.0 设计，2026-12-20 采纳——验收者复验后确认「效果可以了」，定案形态：B1 行为层（窄跳变默认档）+ 守成 GIF 兜底组合，C 臂出局）
 
 ---
 
