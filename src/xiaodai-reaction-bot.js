@@ -1,396 +1,32 @@
-/* magic-xiaodai 个性化 reaction bot
- * 零依赖。与 xiaodai-agent.js 一同内联于单文件 xiaodai.js。
+/* magic-xiaodai Reaction Bot 编排器（v3.0.0 守成 GIF 档）
+ * 移植自 POC 守成出口运行时（docs/analysis/poc_32frame_adoption/demo/arm-fallback/xiaodai-fallback.js，已双端验证）。
  *
- * 目标：在 16 帧稳定版素材内，不再固定 1→16 顺序循环，而是用「动作短语 + 随机停留 + 安全边界切换」
- * 组合出流畅、不重复、有活人感的随机反应；再用「顿挫感」语义标注给微表情提速、给确认状态留白。
+ * 交付面（守成）：GIF 自循环体现情绪主题 + 响应层工程化。
+ *   - 内部驱动一个 XiaodaiAgent（GIF 直挂），预载完成度检测 + 切换不闪白 + 事件协议 + 可插拔识别器
+ *   - frame / phrase / liveliness / seed / speed / cadence 等帧驱动 API 不存在（行为层未接入）
+ *   - v2 options 基线兼容：basePath / theme / persona.classifier 语义保留；
+ *     liveliness / speed / seed / cadence / layer / autoplay 等帧驱动配置宽容吸收（静默忽略）
  *
- * 用法：
- *   <script src="xiaodai.js"></script>
- *   const bot = new XiaodaiReactionBot(document.querySelector('#avatar'), {
- *     theme: 'answering', liveliness: 0.7, speed: 1
- *   });
- *   bot.reactToMessage('这是什么意思？');
- *   bot.setEmotion('working');
- *   bot.playPhrase('type_burst');
- *   bot.setCadence({ micro: [0.5, 0.8], confirm: [1.25, 2.0] });
+ * const bot = new XiaodaiReactionBot(document.getElementById('avatar'), { basePath: 'gif/', theme: 'answering' });
+ * bot.reactToMessage('这是什么意思？');   // 识别情绪 → 预载完成原子切主题
+ * bot.on('reaction', e => console.log(e.emotion, e.matched));
+ * bot.preloader.ready('working', () => {});   // 暖机：预载完成后切换零闪白
  *
  * CommonJS / Node：
- *   const Bot = require('./xiaodai-reaction-bot.js');
- *   Bot.Planner.expandKeys([0, 2, 3], { rng: Bot.Planner.makeRng(1) });
+ *   const { XiaodaiReactionBot, classifyMessage, THEMES, VERSION } = require('./xiaodai-reaction-bot.js');
  */
 (function (global) {
   'use strict';
 
-  var FRAME_COUNT = 16;
-  var BASE_THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var VERSION = '3.0.0';
 
-  /*
-   * 动作短语用「逻辑关键帧编号 0..7」描述，对应 16 帧 sheet 的 0,2,4,...,14 帧。
-   * 奇数帧是相邻关键帧之间的插值帧。expandKeys() 会把任意关键帧序列展开成逐帧连续路径，
-   * 因此任何两条短语的连接都不会跳帧。
-   */
-  var PHRASES = {
-    waiting: {
-      rest: 0,
-      ambient: [
-        { name: 'idle_blink', keys: [0, 1, 0], weight: 4, intent: 'blink' },
-        { name: 'glance_pair', keys: [0, 2, 3, 2, 0], weight: 3, intent: 'peek' },
-        { name: 'quick_peek', keys: [0, 2, 3, 2, 0], weight: 2, intent: 'peek' },
-        { name: 'chin_rest', keys: [0, 4, 5, 6, 7, 0], weight: 2 },
-        { name: 'slow_wait', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 1 }
-      ],
-      reaction: [
-        { name: 'attentive_wait', keys: [0, 1, 2, 3, 2, 0], weight: 2, intent: 'peek' },
-        { name: 'thoughtful_wait', keys: [0, 4, 5, 6, 7, 0], weight: 2 },
-        { name: 'quick_blink', keys: [0, 1, 0], weight: 1, intent: 'blink' }
-      ]
-    },
-    working: {
-      rest: 0,
-      ambient: [
-        { name: 'focus_typing', keys: [0, 1, 2, 3, 4, 5, 7, 0], weight: 3 },
-        { name: 'pause_nod', keys: [0, 5, 6, 7, 0], weight: 3, intent: 'confirm' },
-        { name: 'micro_focus', keys: [0, 1, 2, 1, 0], weight: 2 },
-        { name: 'type_burst', keys: [0, 2, 3, 4, 3, 4, 5, 7, 0], weight: 2 },
-        { name: 'nod_approve', keys: [0, 5, 6, 7, 0], weight: 2, intent: 'approve' }
-      ],
-      reaction: [
-        { name: 'start_task', keys: [0, 1, 2, 3, 4, 7, 0], weight: 3 },
-        { name: 'deep_work', keys: [0, 2, 3, 4, 5, 6, 7, 0], weight: 2, intent: 'confirm' },
-        { name: 'brief_nod', keys: [0, 5, 6, 7, 0], weight: 1, intent: 'approve' }
-      ]
-    },
-    answering: {
-      rest: 0,
-      ambient: [
-        { name: 'listen_breath', keys: [0, 1, 0], weight: 3 },
-        { name: 'microlook', keys: [0, 1, 2, 1, 0], weight: 2 },
-        { name: 'small_gesture', keys: [0, 2, 3, 4, 3, 0], weight: 2 },
-        { name: 'explain_loop', keys: [2, 3, 4, 5, 6, 7, 0], weight: 1 }
-      ],
-      reaction: [
-        { name: 'quick_reply', keys: [0, 1, 2, 6, 7, 0], weight: 3 },
-        { name: 'full_explain', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 2, intent: 'approve' },
-        { name: 'nod_reply', keys: [0, 1, 0, 1, 2, 6, 7, 0], weight: 2, intent: 'approve' },
-        { name: 'warm_approve', keys: [0, 1, 6, 7, 0], weight: 2, intent: 'approve' }
-      ]
-    },
-    confused: {
-      rest: 0,
-      ambient: [
-        { name: 'small_frown', keys: [0, 1, 0], weight: 3 },
-        { name: 'tilt_think', keys: [0, 2, 3, 4, 3, 7, 0], weight: 3 },
-        { name: 'glance_up', keys: [0, 4, 5, 4, 7, 0], weight: 2 },
-        { name: 'full_puzzle', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 1 }
-      ],
-      reaction: [
-        { name: 'ask_clarify', keys: [0, 1, 2, 3, 5, 7, 0], weight: 3 },
-        { name: 'think_aloud', keys: [0, 2, 3, 4, 5, 6, 7, 0], weight: 2 },
-        { name: 'blink_reset', keys: [0, 1, 7, 0], weight: 1, intent: 'blink' }
-      ]
-    },
-    apologizing: {
-      rest: 0,
-      ambient: [
-        { name: 'soft_smile', keys: [0, 1, 0], weight: 3 },
-        { name: 'glance_down', keys: [0, 2, 3, 2, 0], weight: 3 },
-        { name: 'small_bow', keys: [0, 2, 3, 4, 5, 6, 7, 0], weight: 2, intent: 'apology' }
-      ],
-      reaction: [
-        { name: 'sorry_brief', keys: [0, 1, 2, 3, 6, 7, 0], weight: 2, intent: 'apology' },
-        { name: 'sorry_full', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 3, intent: 'apology' },
-        { name: 'sincere_apology', keys: [0, 2, 3, 4, 5, 6, 7, 0], weight: 3, intent: 'apology' },
-        { name: 'sorry_glance_up', keys: [0, 2, 3, 4, 6, 7, 0], weight: 2, intent: 'peek' }
-      ]
-    },
-    overwhelmed: {
-      rest: 0,
-      ambient: [
-        { name: 'forced_smile', keys: [0, 1, 0], weight: 3 },
-        { name: 'sigh_micro', keys: [0, 2, 3, 6, 7, 0], weight: 3, intent: 'sigh' },
-        { name: 'forehead', keys: [0, 3, 4, 5, 6, 7, 0], weight: 2, intent: 'sigh' },
-        { name: 'full_melt', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 1, intent: 'sigh' }
-      ],
-      reaction: [
-        { name: 'stressed_reply', keys: [0, 1, 2, 3, 4, 6, 7, 0], weight: 3 },
-        { name: 'meltdown', keys: [0, 1, 2, 3, 4, 5, 6, 7, 0], weight: 2, intent: 'sigh' },
-        { name: 'quiet_sigh', keys: [0, 2, 3, 6, 7, 0], weight: 2, intent: 'sigh' },
-        { name: 'helpless_sigh', keys: [0, 3, 4, 6, 7, 0], weight: 2, intent: 'sigh' }
-      ]
-    }
-  };
-
-  /*
-   * 顿挫感：每个主题 8 个逻辑关键帧的语义标注。
-   * micro    = 眨眼 / 偷看 / 微颔首这类稍纵即逝的微表情，帧间隔压缩到 x0.5~0.8；
-   * confirm  = 由衷赞许 / 衷心道歉 / 叹气无奈这类需要被确认的状态，帧间隔拉长到 x1.25~2.0；
-   * 其余保持 x1.0 正常节奏。只改变时长，不改变帧序，因此连续性约束不受影响。
-   */
-  var CADENCE = {
-    waiting: {
-      0: 'normal', 1: { type: 'micro', label: '轻眨眨眼', intents: ['blink', 'peek'] },
-      2: { type: 'micro', label: '视线左移 · 偷看', intents: ['peek'] },
-      3: { type: 'micro', label: '视线右移 · 偷看', intents: ['peek'] },
-      4: 'normal', 5: 'normal',
-      6: { type: 'confirm', label: '轻舒一口气 · 无奈', intents: ['sigh', 'helpless', 'wait'] },
-      7: 'normal'
-    },
-    working: {
-      0: 'normal', 1: 'normal', 2: 'normal', 3: 'normal', 4: 'normal',
-      5: { type: 'confirm', label: '短暂停顿 · 确认', intents: ['confirm', 'pause'] },
-      6: { type: 'micro', label: '微颔首', intents: ['nod', 'approve'] },
-      7: 'normal'
-    },
-    answering: {
-      0: 'normal', 1: 'normal', 2: 'normal', 3: 'normal', 4: 'normal', 5: 'normal',
-      6: { type: 'confirm', label: '收尾微笑 · 由衷赞许', intents: ['approve', 'praise'] },
-      7: 'normal'
-    },
-    confused: {
-      0: 'normal', 1: 'normal', 2: 'normal', 3: 'normal', 4: 'normal', 5: 'normal', 6: 'normal',
-      7: { type: 'micro', label: '轻眨回神', intents: ['blink', 'reset'] }
-    },
-    apologizing: {
-      0: 'normal', 1: 'normal', 2: 'normal', 3: 'normal',
-      4: { type: 'confirm', label: '手抚胸前 · 衷心道歉', intents: ['apology', 'sincere'] },
-      5: { type: 'confirm', label: '轻躬致歉 · 衷心道歉', intents: ['apology', 'sincere'] },
-      6: { type: 'micro', label: '抬眼试探 · 偷看', intents: ['peek'] },
-      7: 'normal'
-    },
-    overwhelmed: {
-      0: 'normal', 1: 'normal', 2: 'normal', 3: 'normal', 4: 'normal',
-      5: { type: 'confirm', label: '低头疲惫', intents: ['sigh', 'helpless'] },
-      6: { type: 'confirm', label: '无声叹气 · 无奈', intents: ['sigh', 'helpless'] },
-      7: 'normal'
-    }
-  };
-
-  var DEFAULT_CADENCE = {
-    enabled: true,
-    micro: [0.5, 0.8],
-    confirm: [1.25, 2.0],
-    intentBoost: [1.55, 2.0]
-  };
-
-  function extend(a, b) {
-    var o = {}, k;
-    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) o[k] = a[k];
-    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) o[k] = b[k];
-    return o;
-  }
-
-  function clamp(v, lo, hi) {
-    v = Number(v);
-    if (!isFinite(v)) v = lo;
-    return Math.max(lo, Math.min(hi, v));
-  }
-
-  function baseOf(id) {
-    return String(id || '').replace(/_16$/, '');
-  }
-
-  function themeIdOf(baseId) {
-    return baseOf(baseId) + '_16';
-  }
-
-  function seedToNumber(seed) {
-    if (typeof seed === 'number' && isFinite(seed)) return Math.floor(seed) >>> 0;
-    var str = String(seed == null ? '' : seed);
-    if (!str) return (Date.now() >>> 0);
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h >>> 0;
-  }
-
-  /* 可复现随机数：同一个 seed 一定得到同样的动作编排，方便调试和 A/B 对照。 */
-  function makeRng(seed) {
-    var s = seedToNumber(seed);
-    return function () {
-      s |= 0;
-      s = (s + 0x6D2B79F5) | 0;
-      var t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function weightedPick(list, rng, bias, excludeName) {
-    if (!list || !list.length) return null;
-    var pool = list.slice();
-    if (excludeName && pool.length > 1) {
-      var filtered = pool.filter(function (p) { return p.name !== excludeName; });
-      if (filtered.length) pool = filtered;
-    }
-    var weights = [], total = 0, i, w;
-    for (i = 0; i < pool.length; i++) {
-      w = Number(pool[i].weight);
-      if (!isFinite(w) || w < 0) w = 1;
-      if (bias && bias[pool[i].name] != null) w *= Math.max(0, Number(bias[pool[i].name]) || 0);
-      weights.push(w);
-      total += w;
-    }
-    if (!(total > 0)) return pool[Math.floor(rng() * pool.length)];
-    var r = rng() * total;
-    for (i = 0; i < pool.length; i++) {
-      r -= weights[i];
-      if (r <= 0) return pool[i];
-    }
-    return pool[pool.length - 1];
-  }
-
-  function isKeyFrame(index) {
-    return Number(index) % 2 === 0;
-  }
-
-  /* 偶数帧取自身关键帧；插值帧取「正在走向」的目标关键帧，便于顿挫感提前进入/退出。 */
-  function keyOfFrame(index) {
-    return (((Math.floor(Number(index) / 2)) % 8) + 8) % 8;
-  }
-
-  function beatOfFrame(index) {
-    return (((Math.ceil(Number(index) / 2)) % 8) + 8) % 8;
-  }
-
-  /* 根据主题语义标注和短语意图，算出这一帧应该被压缩还是被拉长。 */
-  function cadenceInfo(baseId, index, phrase, cadence) {
-    var beat = beatOfFrame(index);
-    var meta = CADENCE[baseOf(baseId)] && CADENCE[baseOf(baseId)][beat];
-    var type = 'normal', label = '', intents = [];
-    if (meta && typeof meta === 'object') {
-      type = meta.type || 'normal';
-      label = meta.label || '';
-      intents = meta.intents || [];
-    }
-    var result = { beat: beat, type: type, label: label, range: [1, 1], factor: 1 };
-    if (!cadence || cadence.enabled === false || type === 'normal') return result;
-
-    var isKey = isKeyFrame(index);
-    var lo, hi;
-    if (type === 'micro') {
-      lo = cadence.micro[0];
-      hi = cadence.micro[1];
-      if (!isKey) { lo = Math.min(1, lo + 0.05); hi = Math.min(1, hi + 0.05); }
-    } else if (type === 'confirm') {
-      lo = cadence.confirm[0];
-      hi = cadence.confirm[1];
-      /* 插值帧只轻微放缓，真正的停顿留给状态帧本身。 */
-      if (!isKey) { lo = 1.10; hi = Math.min(1.35, hi); }
-      /* 短语意图与状态语义吻合时，推向区间上限，体现诚意。 */
-      if (phrase && phrase.intent && intents.indexOf(phrase.intent) >= 0 && isKey) {
-        lo = cadence.intentBoost[0];
-        hi = cadence.intentBoost[1];
-      }
-    } else {
-      return result;
-    }
-    if (hi < lo) hi = lo;
-    result.range = [lo, hi];
-    return result;
-  }
-
-  function sampleCadence(info, rng) {
-    if (!info || info.type === 'normal') return 1;
-    return info.range[0] + rng() * (info.range[1] - info.range[0]);
-  }
-
-  /* 返回关键帧步数（带方向）。8 个关键帧成环，最长路不会超过 4 步。 */
-  function shortestKeySteps(from, to, prefer, rng) {
-    from = ((from % 8) + 8) % 8;
-    to = ((to % 8) + 8) % 8;
-    if (from === to) return 0;
-    var forward = (to - from + 8) % 8;
-    var backward = forward - 8;
-    if (forward < -backward) return forward;
-    if (-backward < forward) return backward;
-    if (prefer === 'forward') return forward;
-    if (prefer === 'backward') return backward;
-    return (rng && rng() < 0.5) ? forward : backward;
-  }
-
-  /*
-   * 把 [0,2,3] 这类关键帧短语展开成 16 帧 sheet 的连续索引：
-   * [0,1,2,3,4,5,6]。相邻帧永远只差 ±1，不产生跳帧。
-   */
-  function expandKeys(keys, options) {
-    options = options || {};
-    var rng = options.rng || Math.random;
-    var n = options.frameCount || FRAME_COUNT;
-    var direction = options.direction || 'auto';
-    var frames = [];
-
-    function push(frame) {
-      frame = ((frame % n) + n) % n;
-      if (!frames.length || frames[frames.length - 1] !== frame) frames.push(frame);
-    }
-
-    if (!keys || !keys.length) return frames;
-    push(Number(keys[0]) * 2);
-    for (var i = 0; i < keys.length - 1; i++) {
-      var from = ((Number(keys[i]) % 8) + 8) % 8;
-      var to = ((Number(keys[i + 1]) % 8) + 8) % 8;
-      var keySteps = shortestKeySteps(from, to, direction, rng);
-      var dir = keySteps < 0 ? -1 : 1;
-      var halfSteps = Math.abs(keySteps) * 2;
-      for (var s = 1; s <= halfSteps; s++) push(from * 2 + dir * s);
-    }
-    return frames;
-  }
-
-  function findPhrase(baseId, name, kind) {
-    var cfg = PHRASES[baseOf(baseId)];
-    if (!cfg || !name) return null;
-    var pools = kind ? [cfg[kind]] : [cfg.reaction, cfg.ambient];
-    for (var p = 0; p < pools.length; p++) {
-      var pool = pools[p] || [];
-      for (var i = 0; i < pool.length; i++) {
-        if (pool[i].name === name) return pool[i];
-      }
-    }
-    return null;
-  }
-
-  function normalizePhrase(baseId, phrase, kind) {
-    if (!phrase) return null;
-    if (Object.prototype.toString.call(phrase) === '[object Array]') {
-      return { name: 'manual_' + phrase.join('_'), keys: phrase.slice(), weight: 1, intent: null };
-    }
-    if (typeof phrase === 'string') return findPhrase(baseId, phrase, kind);
-    if (phrase.keys && Object.prototype.toString.call(phrase.keys) === '[object Array]') {
-      return {
-        name: phrase.name || 'manual',
-        keys: phrase.keys.slice(),
-        weight: phrase.weight == null ? 1 : phrase.weight,
-        direction: phrase.direction || 'auto',
-        intent: phrase.intent || null
-      };
-    }
-    return null;
-  }
-
-  function pickPhrase(baseId, kind, rng, bias, excludeName) {
-    var cfg = PHRASES[baseOf(baseId)] || PHRASES.waiting;
-    var pool = cfg[kind] || cfg.ambient;
-    return weightedPick(pool, rng, bias, excludeName);
-  }
-
-  function frameDuration(theme, index, liveliness, rng, cadence) {
-    var meta = theme.frames[index] || {};
-    var base = Number(meta.duration_ms);
-    if (!isFinite(base) || base <= 0) base = 120;
-    var jitterRange = 0.05 + 0.18 * liveliness;
-    var factor = 1 + (rng() - 0.5) * 2 * jitterRange;
-    var cf = cadence && cadence.factor != null ? cadence.factor : 1;
-    /* 有明确顿挫感标注时不再叠加随机停留，避免拉长超出语义倍率。 */
-    if (cf === 1 && isKeyFrame(index) && rng() < 0.16 + 0.42 * liveliness) {
-      factor *= 1 + rng() * (0.12 + 0.62 * liveliness);
-    }
-    return Math.max(24, Math.round(base * factor * cf));
-  }
-
-  /* 规则情绪识别，可被 persona.classifier 覆盖。返回情绪 + 命中词，便于前端埋点。 */
+  /* 中英文规则 v0.3.0 定稿词表（design v3.0 §3.2，round-2 全主题增强）：
+     6 主题全增强——apologizing/confused/working/answering 扩词、overwhelmed 冻结 POC 扩充版（60+ 词条）、
+     waiting 新增显式待机词（位次最低，兜底语义不变）。评分 = 匹配词长 + 位次权重
+     （rules 位次：apologizing > overwhelmed > confused > working > answering > waiting），
+     persona.classifier / options.classifier 可整体覆盖。高危单字（错/累/烦/难/忙/困）刻意不收，
+     防「累加/麻烦/好难/帮忙/困难/忙里偷闲」误报。 */
   function classifyMessage(text, customClassifier) {
     if (typeof customClassifier === 'function') {
       var custom = customClassifier(String(text == null ? '' : text)) || {};
@@ -402,13 +38,13 @@
     }
     var s = String(text == null ? '' : text).toLowerCase().trim();
     if (!s) return { emotion: 'waiting', matched: '', score: 0 };
-
     var rules = [
-      { emotion: 'apologizing', re: /(抱歉|对不起|不好意思|失误|我的锅|sorry|apologize|apology)/i },
-      { emotion: 'overwhelmed', re: /(崩溃|受不了|太累|压力|顶不住|急|紧急|炸了|救命|别催|urgent|asap|stressed|overwhelm)/i },
-      { emotion: 'confused', re: /(\?|？|不懂|不明白|奇怪|什么叫|为什么|怎么回事|怎么弄|what|why|how|confus|unclear)/i },
-      { emotion: 'working', re: /(代码|文件|表格|运行|生成|处理|执行|分析|汇总|写入|查一下|任务|工作|code|file|run|build|analyz|task)/i },
-      { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|hello|hi |explain|answer|tell me)/i }
+      { emotion: 'apologizing', re: /(抱歉|对不起|不好意思|失误|我的锅|我错了|我的错|错在我|搞错了|弄错了|写错了|说错了|打错了|发错了|看错了|记错了|走错了|想错了|漏了|误会了|这锅我背|失手|是我问题|打扰了|失礼|冒昧|sorry|apologize|apology)/i },
+      { emotion: 'overwhelmed', re: /(崩溃|崩了|受不了|受不了了|太累|好累|心累|累死|累趴|疲惫|乏力|压力|顶不住|扛不住|撑不住|绷不住|急|紧急|炸了|救命|别催|无语|服了|麻了|裂开|破防|无奈|唉|叹气|难搞|搞不定|没辙|没办法了|摆烂|躺平|不想干|不想上班|干不动|干不完|想辞职|烦死|好烦|太烦|烦躁|心塞|心态崩|忙死|忙疯|忙翻|太忙|忙不过来|一堆事|事情太多|活太多|困死|困了|困得|没睡|想睡|要疯|快疯|疯了|头大|头秃|发愁|愁死|内卷|卷不动|加班|996|心力交瘁|精疲力尽|吃不消|burnout|exhausted|swamped|urgent|asap|stressed|overwhelm)/i },
+      { emotion: 'confused', re: /(\?|？|不懂|不明白|没明白|没听懂|没懂|没看懂|看不懂|搞不懂|搞不明白|咋|啥|啥意思|啥情况|什么意思|什么情况|什么鬼|什么玩意|疑惑|纳闷|费解|疑问|奇怪|什么叫|为什么|为何|如何|怎么回事|怎么弄|怎么用|怎么办|怎么搞|怎么回|what|why|how|confus|unclear)/i },
+      { emotion: 'working', re: /(代码|文件|文档|表格|需求|数据|bug|fix|上线|迭代|测试|优化|重构|联调|评审|review|合并|提测|跟进|翻译|搜一下|找一下|查一下|看一下|看下|过一下|统计|记录|归档|备份|导出|导入|配置|环境|服务|接口|日志|安装|升级|更新|发版|提交|commit|push|重启|启动|运行|生成|处理|执行|分析|汇总|写入|任务|工作|跑一下|改一下|修一下|调一下|检查|部署|发布|打包|整理|排期|推进|code|file|run|build|analyz|task)/i },
+      { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|说说|讲讲|聊聊|讲解|说明|咨询|问一下|问个|问下|总结一下|怎么说|科普|hello|hi |explain|answer|tell me)/i },
+      { emotion: 'waiting', re: /(等等|等一下|等会|等会儿|稍等|先这样|先到这|就这样吧|就这样了|没事|没事了|不用了|待机|待命|下班|休息|暂停)/i }
     ];
     var best = { emotion: 'waiting', matched: '', score: 0 };
     for (var i = 0; i < rules.length; i++) {
@@ -422,462 +58,128 @@
     return best;
   }
 
-  var DEFAULTS = {
-    manifest: null,
-    agent: null,
-    basePath: './',
-    theme: 'answering',
-    layer: 'alpha',
-    speed: 1,
-    liveliness: 0.65,
-    seed: 20261212,
-    persona: null,
-    classifier: null,
-    cadence: null
-  };
+  function baseOf(id) {
+    var s = String(id || '').replace(/_16$/, '').replace(/_32$/, '');
+    return THEMES.indexOf(s) >= 0 ? s : 'waiting';
+  }
 
   function XiaodaiReactionBot(el, options) {
     var self = this;
-    this.opt = extend(DEFAULTS, options || {});
+    if (!el) throw new Error('XiaodaiReactionBot: 缺少挂载元素');
+    this.opt = options || {};
+    this.basePath = this.opt.basePath || './';
     this.listeners = {};
-    this.queue = [];
-    this.pending = null;
-    this.timer = null;
-    this.playing = false;
-    this.currentIndex = 0;
-    this.currentKey = 0;
-    this.currentPhrase = null;
-    this.lastPhraseName = '';
-    this.baseId = baseOf(this.opt.theme);
-    this.themeId = themeIdOf(this.baseId);
-    this.speed = clamp(this.opt.speed, 0.25, 3);
-    this.liveliness = clamp(this.opt.liveliness, 0, 1);
-    this.rng = makeRng(this.opt.seed);
-    this.persona = extend({ name: 'xiaodai', phraseBias: {} }, this.opt.persona || {});
-    this.cadence = extend(extend({}, DEFAULT_CADENCE), this.opt.cadence || this.persona.cadence || {});
+    this.destroyed = false;
+    this.pending = null;      /* { emotion } 预载完成前挂起的目标 */
+    this.emotion = baseOf(this.opt.theme || 'waiting');
+    this.classifier = (this.opt.persona && this.opt.persona.classifier) || this.opt.classifier || null;
+    /* manifest 可选（GIF 档按约定寻址，不依赖清单） */
+    this.manifest = this.opt.manifest || global.XIAODAI_MANIFEST || null;
 
-    this.manifest = this.opt.manifest ||
-      (this.opt.agent && this.opt.agent.manifest) ||
-      global.XIAODAI_MANIFEST;
-    if (!this.manifest || !this.manifest.themes) {
-      throw new Error('XiaodaiReactionBot: 缺少 manifest（XIAODAI_MANIFEST 未注入且未传入 options.manifest）');
+    var Agent = global.XiaodaiAgent;
+    if (typeof Agent !== 'function') {
+      throw new Error('XiaodaiReactionBot: 缺少 XiaodaiAgent（请先加载 xiaodai-agent.js，或使用单文件 xiaodai.js）');
     }
+    this.agent = new Agent(el, {
+      basePath: this.basePath,
+      theme: this.emotion,
+      manifest: this.manifest
+    });
+    this.preloader = this.agent.preloader;   /* 暖机接口：preloader.ready / preloader.warmup */
 
-    if (this.opt.agent) {
-      this.agent = this.opt.agent;
-    } else {
-      if (!el) throw new Error('XiaodaiReactionBot: 缺少挂载元素');
-      if (!global.XiaodaiAgent) {
-        throw new Error('XiaodaiReactionBot: 缺少 XiaodaiAgent，请先引入 xiaodai-agent.js 或传入 options.agent');
-      }
-      this.agent = new global.XiaodaiAgent(el, {
-        manifest: this.manifest,
-        basePath: this.opt.basePath,
-        theme: this.themeId,
-        layer: this.opt.layer,
-        playback: 'loop',
-        speed: 1,
-        autoplay: false
-      });
-    }
-
-    this._frameHandler = function (payload) { self._emit('frame', payload); };
-    this.agent.on('frame', this._frameHandler);
-
-    this.setEmotion(this.opt.theme, { silent: true, phrase: false });
-    if (this.opt.autoplay !== false) this.start();
+    /* Agent 层素材加载失败透传（构造期首主题预载在 Agent 内发起） */
+    this.agent.on('error', function (e) { self._emit('error', e); });
   }
 
-  XiaodaiReactionBot.prototype._findTheme = function (id) {
-    for (var i = 0; i < this.manifest.themes.length; i++) {
-      if (this.manifest.themes[i].id === id) return this.manifest.themes[i];
+  XiaodaiReactionBot.prototype._emit = function (evt, payload) {
+    var arr = this.listeners[evt] || [];
+    for (var i = 0; i < arr.length; i++) {
+      try { arr[i](payload); } catch (e) { /* 用户回调异常不中断 */ }
     }
-    return null;
-  };
-
-  XiaodaiReactionBot.prototype.setEmotion = function (themeId, opts) {
-    opts = opts || {};
-    var base = baseOf(themeId || this.baseId);
-    var id = themeIdOf(base);
-    var theme = this._findTheme(id);
-    if (!theme || theme.frame_count !== FRAME_COUNT) {
-      throw new Error('XiaodaiReactionBot: 主题需要 16 帧稳定版，未找到 ' + id);
-    }
-
-    if (opts.clearTimer !== false && this.timer) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-    this.queue = [];
-    this.pending = null;
-    this.baseId = base;
-    this.themeId = id;
-    this.theme = theme;
-    this.agent.setEmotion(id);
-
-    var frame = opts.frame == null ? 0 : clamp(Math.round(opts.frame), 0, FRAME_COUNT - 1);
-    this.currentIndex = frame;
-    this.currentKey = keyOfFrame(frame);
-    this.agent.show(frame);
-    this.currentPhrase = null;
-
-    if (!opts.silent) {
-      this._emit('emotion', { emotion: base, theme: id, label: theme.label });
-    }
-    if (this.playing && opts.phrase !== false) {
-      this._nextPhrase();
-      if (opts.immediate !== false) this._tick();
-    }
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setVariant = function () {
-    throw new Error('XiaodaiReactionBot 固定使用 16 帧稳定版；如需 8 帧请直接使用 XiaodaiAgent');
-  };
-
-  XiaodaiReactionBot.prototype.start = function () {
-    if (this.playing) return this;
-    this.playing = true;
-    if (!this.queue.length) this._nextPhrase();
-    this._emit('play', { emotion: this.baseId });
-    this._tick();
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.resume = XiaodaiReactionBot.prototype.start;
-
-  XiaodaiReactionBot.prototype.pause = function () {
-    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-    this.playing = false;
-    this._emit('pause', { emotion: this.baseId });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.stop = function () {
-    this.pause();
-    this.queue = [];
-    this.pending = null;
-    this.currentPhrase = null;
-    this._emit('stop', { emotion: this.baseId });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setSpeed = function (v) {
-    this.speed = clamp(v, 0.25, 3);
-    this._emit('config', { speed: this.speed, liveliness: this.liveliness });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setLiveliness = function (v) {
-    this.liveliness = clamp(v, 0, 1);
-    this._emit('config', { speed: this.speed, liveliness: this.liveliness });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setSeed = function (seed) {
-    this.opt.seed = seed;
-    this.rng = makeRng(seed);
-    this._emit('config', { seed: seed });
-    return this;
-  };
-
-  /* 顿挫感配置：micro=[0.5,0.8] 压缩微表情，confirm=[1.25,2.0] 拉长确认状态。 */
-  XiaodaiReactionBot.prototype.setCadence = function (cfg) {
-    cfg = cfg || {};
-    var next = extend(this.cadence, cfg);
-    if (cfg.micro) next.micro = [clamp(cfg.micro[0], 0.2, 1), clamp(cfg.micro[1], 0.2, 1)];
-    if (cfg.confirm) next.confirm = [clamp(cfg.confirm[0], 1, 3), clamp(cfg.confirm[1], 1, 3)];
-    if (cfg.intentBoost) next.intentBoost = [clamp(cfg.intentBoost[0], 1, 3), clamp(cfg.intentBoost[1], 1, 3)];
-    if (next.micro[1] < next.micro[0]) next.micro[1] = next.micro[0];
-    if (next.confirm[1] < next.confirm[0]) next.confirm[1] = next.confirm[0];
-    if (next.intentBoost[1] < next.intentBoost[0]) next.intentBoost[1] = next.intentBoost[0];
-    this.cadence = next;
-    this._emit('config', { cadence: this.cadence });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setPersona = function (persona) {
-    persona = persona || {};
-    this.persona = extend(this.persona, persona);
-    if (persona.speed != null) this.setSpeed(persona.speed);
-    if (persona.liveliness != null) this.setLiveliness(persona.liveliness);
-    if (persona.cadence != null) this.setCadence(persona.cadence);
-    if (persona.seed != null) this.setSeed(persona.seed);
-    this._emit('persona', { name: this.persona.name || 'xiaodai' });
-    return this;
-  };
-
-  XiaodaiReactionBot.prototype.setLayer = function (layer) {
-    this.agent.setLayer(layer);
-    return this;
-  };
-
-  /* 请求一段动作。只有在关键帧边界才切换，避免在插值帧上硬切造成跳变。 */
-  XiaodaiReactionBot.prototype.request = function (spec) {
-    spec = spec || {};
-    if (!this.playing) this.start();
-
-    var base = baseOf(spec.emotion || this.baseId);
-    /* baseId 不在此处提前改写:真正切主题的是 _applyPending() 里对 baseId 的对比,
-       提前改会让该对比恒 false,setEmotion 永不执行(issue #1/#2)。baseId 的更新交给
-       setEmotion() 在关键帧落地时写入;request() 内部一律用局部 base。 */
-    var kind = spec.kind || 'reaction';
-    var phrase = normalizePhrase(base, spec.phrase, kind);
-    if (!phrase && kind !== 'ambient') {
-      phrase = pickPhrase(base, 'reaction', this.rng, this.persona.phraseBias, this.lastPhraseName);
-    }
-
-    var event = {
-      emotion: base,
-      source: spec.source || 'api',
-      kind: kind,
-      phrase: phrase ? phrase.name : null,
-      /* 保留解析后的短语对象：自定义短语/手动短语的 name 不在池里，只带 name 会在切换时回落到随机短语。 */
-      phraseRef: phrase || null,
-      meta: spec.meta || null
-    };
-    this.pending = event;
-
-    this._emit('reaction', event);
-    if (isKeyFrame(this.currentIndex)) {
-      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-      this._applyPending();
-      this._tick();
-    }
-    return event;
-  };
-
-  XiaodaiReactionBot.prototype.reactToMessage = function (text, opts) {
-    opts = opts || {};
-    var classifier = this.persona.classifier || this.opt.classifier;
-    var result = classifyMessage(text, classifier);
-    var emotion = opts.emotion || result.emotion;
-    var event = this.request({
-      emotion: emotion,
-      phrase: opts.phrase || null,
-      kind: 'reaction',
-      source: 'message',
-      meta: { text: String(text == null ? '' : text), matched: result.matched, score: result.score }
-    });
-    return {
-      emotion: emotion,
-      matched: result.matched,
-      score: result.score,
-      phrase: event.phrase
-    };
-  };
-
-  XiaodaiReactionBot.prototype.playPhrase = function (name, opts) {
-    opts = opts || {};
-    /* baseId 只代表「已生效主题」。反馈联动常在同 tick 内先 request({emotion}) 再
-       playPhrase 该情绪的反应短语(如 warm_approve/sorry_brief):此时切换尚未落地,
-       得按 pending 的目标情绪找短语,否则会按旧主题抛「未知动作短语」,且切换请求
-       被本次 playPhrase 覆盖后 emotion 也一并带走,保证主题与动作一致落地(issue #2)。 */
-    var base = (this.pending && this.pending.emotion) || this.baseId;
-    var phrase = findPhrase(base, name, opts.kind);
-    if (!phrase) throw new Error('XiaodaiReactionBot: 未知动作短语 ' + name);
-    return this.request({
-      emotion: base,
-      phrase: phrase,
-      kind: opts.kind || 'manual',
-      source: 'api'
-    });
-  };
-
-  XiaodaiReactionBot.prototype._nextPhrase = function () {
-    if (this.pending) {
-      this._applyPending();
-      return;
-    }
-    if (!isKeyFrame(this.currentIndex)) return;
-
-    var cfg = PHRASES[this.baseId] || PHRASES.waiting;
-    var rest = cfg.rest || 0;
-    if (this.currentKey === rest &&
-        this.lastPhraseName !== 'breath_pause' &&
-        this.rng() < 0.14 + 0.34 * this.liveliness) {
-      this.queue = [{
-        index: this.currentIndex,
-        durationMs: Math.round(260 + this.rng() * 620)
-      }];
-      this.currentPhrase = {
-        name: 'breath_pause',
-        kind: 'micro',
-        emotion: this.baseId,
-        frames: [this.currentIndex]
-      };
-      this.lastPhraseName = 'breath_pause';
-      this._emit('phrase', this.currentPhrase);
-      return;
-    }
-
-    var phrase = pickPhrase(this.baseId, 'ambient', this.rng, this.persona.phraseBias, this.lastPhraseName);
-    this._enqueuePhrase(phrase || PHRASES.waiting.ambient[0], 'ambient');
-  };
-
-  XiaodaiReactionBot.prototype._applyPending = function () {
-    var event = this.pending;
-    if (!event) return false;
-    if (!isKeyFrame(this.currentIndex)) return false;
-    this.pending = null;
-
-    if (event.emotion && event.emotion !== this.baseId) {
-      this.setEmotion(event.emotion, {
-        frame: this.currentIndex,
-        silent: false,
-        phrase: false
-      });
-    }
-
-    var fallbackKind = event.kind === 'ambient' ? 'ambient' : 'reaction';
-    var phrase = (event.phraseRef && event.phraseRef.keys ? event.phraseRef : null) ||
-      normalizePhrase(this.baseId, event.phrase, event.kind) ||
-      pickPhrase(this.baseId, fallbackKind, this.rng, this.persona.phraseBias, this.lastPhraseName);
-    return this._enqueuePhrase(phrase, event.kind || 'reaction', event);
-  };
-
-  XiaodaiReactionBot.prototype._enqueuePhrase = function (phrase, kind, sourceEvent) {
-    if (!isKeyFrame(this.currentIndex)) return false;
-
-    phrase = normalizePhrase(this.baseId, phrase, kind) || { name: 'idle', keys: [this.currentKey], weight: 1 };
-    var keys = [this.currentKey].concat(phrase.keys.slice());
-    var frames = expandKeys(keys, {
-      rng: this.rng,
-      frameCount: FRAME_COUNT,
-      direction: phrase.direction || 'auto'
-    });
-    if (!frames.length) frames = [this.currentIndex];
-
-    var steps = [], cadences = [], i;
-    for (i = 0; i < frames.length; i++) {
-      var info = cadenceInfo(this.baseId, frames[i], phrase, this.cadence);
-      info.factor = Number(sampleCadence(info, this.rng).toFixed(3));
-      cadences.push(info);
-      steps.push({
-        index: frames[i],
-        durationMs: frameDuration(this.theme, frames[i], this.liveliness, this.rng, info),
-        cadence: info
-      });
-    }
-    this.queue = steps;
-    this.currentPhrase = {
-      name: phrase.name || 'manual',
-      kind: kind || 'ambient',
-      emotion: this.baseId,
-      intent: phrase.intent || null,
-      keys: phrase.keys.slice(),
-      frames: frames.slice(),
-      cadences: cadences,
-      source: sourceEvent ? sourceEvent.source : 'scheduler',
-      meta: sourceEvent ? sourceEvent.meta : null
-    };
-    this.lastPhraseName = this.currentPhrase.name;
-    this._emit('phrase', this.currentPhrase);
-    return true;
-  };
-
-  XiaodaiReactionBot.prototype._tick = function () {
-    if (!this.playing) return;
-    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-    if (!this.queue.length) this._nextPhrase();
-    if (!this.queue.length) return;
-
-    var step = this.queue.shift();
-    this.currentIndex = step.index;
-    this.currentKey = keyOfFrame(step.index);
-    this.agent.show(step.index);
-    if (step.cadence) {
-      this._emit('cadence', {
-        frame: step.index,
-        beat: step.cadence.beat,
-        type: step.cadence.type,
-        label: step.cadence.label,
-        factor: step.cadence.factor,
-        range: step.cadence.range.slice(),
-        phrase: this.currentPhrase ? this.currentPhrase.name : null,
-        intent: this.currentPhrase ? this.currentPhrase.intent : null
-      });
-    }
-
-    var self = this;
-    this.timer = setTimeout(function () {
-      self.timer = null;
-      if (!self.playing) return;
-      if (self.pending && isKeyFrame(self.currentIndex)) self._applyPending();
-      self._tick();
-    }, Math.max(24, step.durationMs / this.speed));
-  };
-
-  XiaodaiReactionBot.prototype.getState = function () {
-    var meta = this.theme && this.theme.frames[this.currentIndex];
-    return {
-      emotion: this.baseId,
-      theme: this.themeId,
-      frameIndex: this.currentIndex + 1,
-      frameId: meta ? meta.id : null,
-      label: meta ? meta.label : null,
-      phrase: this.currentPhrase ? {
-        name: this.currentPhrase.name,
-        kind: this.currentPhrase.kind,
-        intent: this.currentPhrase.intent,
-        frames: this.currentPhrase.frames.slice(),
-        cadences: this.currentPhrase.cadences
-      } : null,
-      playing: this.playing,
-      pending: !!this.pending,
-      speed: this.speed,
-      liveliness: this.liveliness,
-      cadence: this.cadence
-    };
   };
 
   XiaodaiReactionBot.prototype.on = function (evt, fn) {
-    (this.listeners[evt] || (this.listeners[evt] = [])).push(fn);
+    (this.listeners[evt] = this.listeners[evt] || []).push(fn);
     return this;
   };
 
   XiaodaiReactionBot.prototype.off = function (evt, fn) {
-    var arr = this.listeners[evt];
-    if (!arr) return this;
-    if (!fn) { delete this.listeners[evt]; return this; }
-    this.listeners[evt] = arr.filter(function (f) { return f !== fn; });
+    var arr = this.listeners[evt] || [];
+    var i = arr.indexOf(fn);
+    if (i >= 0) arr.splice(i, 1);
     return this;
   };
 
-  XiaodaiReactionBot.prototype._emit = function (evt, payload) {
-    var arr = this.listeners[evt] || [];
-    for (var i = 0; i < arr.length; i++) arr[i](payload);
+  /* 切主题：预载完成后原子切换。预载中再收到新 request 以后写为准（排队语义）。 */
+  XiaodaiReactionBot.prototype.request = function (opts) {
+    opts = opts || {};
+    var target = baseOf(opts.emotion || this.emotion);
+    if (target === this.emotion && !this.pending) {
+      if (opts.emotion) this._emit('emotion', { theme: target, emotion: target, matched: '' });
+      return this;
+    }
+    var self = this;
+    this.pending = { emotion: target };
+    this.preloader.ready(target, function (err) {
+      if (self.destroyed) return;
+      if (err) { self.pending = null; return self._emit('error', { message: err.message }); }
+      /* 后写覆盖：仅最新目标落地 */
+      if (!self.pending || self.pending.emotion !== target) return;
+      self.pending = null;
+      self.emotion = target;
+      self.agent.setEmotion(target);   /* cache 已命中：同步原子换 src */
+      self._emit('emotion', { theme: target, emotion: target, matched: '' });
+    });
+    return this;
+  };
+
+  XiaodaiReactionBot.prototype.setEmotion = function (emotion) {
+    return this.request({ emotion: emotion });
+  };
+
+  XiaodaiReactionBot.prototype.reactToMessage = function (text) {
+    var result = classifyMessage(text, this.classifier);
+    var from = this.emotion;
+    this.request({ emotion: result.emotion });
+    this._emit('reaction', {
+      text: String(text == null ? '' : text),
+      emotion: result.emotion,
+      matched: result.matched,
+      score: result.score,
+      from: from
+    });
+    return result;
+  };
+
+  XiaodaiReactionBot.prototype.getState = function () {
+    return {
+      version: VERSION,
+      emotion: this.emotion,
+      pending: this.pending ? this.pending.emotion : null
+    };
   };
 
   XiaodaiReactionBot.prototype.destroy = function () {
-    this.stop();
-    if (this.agent && this.agent.off) this.agent.off('frame', this._frameHandler);
-    if (this.agent && this.agent.destroy) this.agent.destroy();
+    this.destroyed = true;
+    if (this.agent) this.agent.destroy();
     this.listeners = {};
+    this.pending = null;
     return this;
   };
 
-  XiaodaiReactionBot.Planner = {
-    FRAME_COUNT: FRAME_COUNT,
-    BASE_THEMES: BASE_THEMES.slice(),
-    PHRASES: PHRASES,
-    CADENCE: CADENCE,
-    DEFAULT_CADENCE: DEFAULT_CADENCE,
-    makeRng: makeRng,
-    weightedPick: weightedPick,
-    shortestKeySteps: shortestKeySteps,
-    expandKeys: expandKeys,
-    isKeyFrame: isKeyFrame,
-    keyOfFrame: keyOfFrame,
-    beatOfFrame: beatOfFrame,
-    cadenceInfo: cadenceInfo,
-    sampleCadence: sampleCadence,
-    frameDuration: frameDuration,
-    findPhrase: findPhrase,
-    pickPhrase: pickPhrase,
-    classifyMessage: classifyMessage
-  };
+  /* 辅助 API 挂构造器静态属性（浏览器全局直挂形态，与主包 UMD 一致） */
+  XiaodaiReactionBot.classifyMessage = classifyMessage;
+  XiaodaiReactionBot.THEMES = THEMES;
+  XiaodaiReactionBot.VERSION = VERSION;
 
   global.XiaodaiReactionBot = XiaodaiReactionBot;
-  if (typeof module !== 'undefined' && module.exports) module.exports = XiaodaiReactionBot;
-})(typeof window !== 'undefined' ? window : this);
+  if (typeof module !== 'undefined' && module.exports) {
+    /* Node：导出命名空间（单文件 xiaodai.js 由 build.mjs 聚合导出） */
+    module.exports = {
+      XiaodaiReactionBot: XiaodaiReactionBot,
+      classifyMessage: classifyMessage,
+      THEMES: THEMES,
+      VERSION: VERSION
+    };
+  }
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

@@ -1,80 +1,59 @@
-/* 首页逻辑：Hero 里的实时 Reaction Bot + 情绪图鉴里的 6 个 16 帧循环精灵。
- * 暴露 window.__homeView，供 SPA 路由在离开首页时暂停、回来时恢复。 */
+/* 首页逻辑（v3 守成 GIF 档）：Hero 实时 Reaction Bot + 情绪图鉴 6 张 GIF 直挂。
+ * 暴露 window.__homeView，供 SPA 路由按需初始化。
+ * （v2 帧驱动逻辑——PHRASES / CADENCE / 16 帧循环精灵 / pause·play——已随守成形态移除；
+ *   GIF 由浏览器自播，无帧驱动定时器。） */
 window.__homeView = (function () {
   'use strict';
-  var api = { ready: false };
+  var api = { ready: false, bot: null };
   var heroBot = null;
-  var agents = [];
-  var M, P, $;
-
-  function themeLabel(id) {
-    for (var i = 0; i < M.themes.length; i++) {
-      if (M.themes[i].id === id + '_16') return M.themes[i].label.replace(' · 16帧稳定版', '');
-    }
-    return id;
-  }
-
-  function themeEn(id) {
-    for (var i = 0; i < M.themes.length; i++) {
-      if (M.themes[i].id === id + '_16') return M.themes[i].en.replace(' (16f stabilized)', '');
-    }
-    return id;
-  }
+  var galleryAgents = [];
+  var $;
+  var LABELS = {
+    waiting: '等待中', working: '工作中', answering: '问答中',
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+  };
 
   function buildHero() {
-    heroBot = new window.XiaodaiReactionBot($('heroStage'), {
-      theme: 'answering',
-      liveliness: 0.7,
-      speed: 1,
-      seed: 20261212
-    });
+    var Bot = window.XiaodaiReactionBot;
+    heroBot = new Bot($('heroStage'), { basePath: 'gif/', theme: 'answering' });
+    api.bot = heroBot;
 
     var pills = $('heroPills');
-    P.BASE_THEMES.forEach(function (id) {
+    Bot.THEMES.forEach(function (id) {
       var b = document.createElement('button');
-      b.textContent = themeLabel(id);
+      b.textContent = LABELS[id] || id;
       b.setAttribute('data-id', id);
-      b.onclick = function () { heroBot.request({ emotion: id, kind: 'reaction', source: 'hero' }); };
+      b.onclick = function () { heroBot.request({ emotion: id }); };
       pills.appendChild(b);
     });
 
     heroBot.on('emotion', function (e) {
       var bs = pills.querySelectorAll('button');
-      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-id') === e.emotion);
-    });
-
-    heroBot.on('phrase', function (e) {
-      $('heroPhrase').textContent = e.name + (e.intent ? ' · ' + e.intent : '');
-      var seq = e.frames.map(function (i) { return i + 1; });
-      $('heroPath').textContent = seq.length > 10
-        ? seq.slice(0, 9).join('→') + '→…（' + seq.length + ' 帧）'
-        : seq.join('→');
-    });
-
-    heroBot.on('frame', function (e) {
-      $('heroFrame').textContent = e.id + ' · 第 ' + e.index + '/16 帧 · ' + e.label;
-    });
-
-    heroBot.on('cadence', function (e) {
-      var badge = $('heroBadge');
-      if (e.type === 'normal') {
-        badge.className = 'badge normal';
-        badge.textContent = '正常节奏 ×1.00';
-      } else {
-        badge.className = 'badge ' + e.type;
-        badge.textContent = (e.type === 'micro' ? '微表情' : '确认状态') + ' ×' + e.factor.toFixed(2);
+      for (var i = 0; i < bs.length; i++) {
+        bs[i].classList.toggle('on', bs[i].getAttribute('data-id') === e.emotion);
       }
+      $('heroEmotion').textContent = LABELS[e.emotion] || e.emotion;
+      $('heroMatched').textContent = e.matched ? '词表「' + e.matched + '」' : '手动切换';
+    });
+
+    heroBot.on('error', function () {
+      var badge = $('heroBadge');
+      badge.className = 'badge confirm';
+      badge.textContent = '素材加载失败';
+    });
+
+    /* 首页进入即暖机全部主题——任意点击切换零闪白（预载完成度检测演示） */
+    $('heroPreload').textContent = '暖机中…';
+    heroBot.preloader.warmup(function () {
+      $('heroBadge').className = 'badge normal';
+      $('heroBadge').textContent = '全部 6 主题已预载';
+      $('heroPreload').textContent = '全部就绪 · 切换零闪白';
     });
   }
 
   function buildGallery() {
     var grid = $('emoGrid');
-    P.BASE_THEMES.forEach(function (id) {
-      var cfg = P.PHRASES[id];
-      var cad = P.CADENCE[id] || {};
-      var phrases = cfg.ambient.length + cfg.reaction.length;
-      var micro = 0, confirm = 0;
-
+    window.XiaodaiReactionBot.THEMES.forEach(function (id) {
       var card = document.createElement('article');
       card.className = 'emo-card';
 
@@ -89,26 +68,11 @@ window.__homeView = (function () {
 
       var head = document.createElement('div');
       head.className = 'emo-head';
-      head.innerHTML = '<h3>' + themeLabel(id) + '</h3><span class="en">' + themeEn(id) + '</span>';
+      head.innerHTML = '<h3>' + (LABELS[id] || id) + '</h3><span class="en">' + id + '_32.gif</span>';
 
-      var beats = document.createElement('div');
-      beats.className = 'beats';
-      for (var b = 0; b < 8; b++) {
-        var meta = cad[b];
-        var type = (meta && typeof meta === 'object') ? meta.type : 'normal';
-        if (type === 'micro') micro++;
-        if (type === 'confirm') confirm++;
-        var bar = document.createElement('i');
-        if (type !== 'normal') bar.className = type;
-        bar.title = '拍 ' + (b + 1) + '：' + ((meta && meta.label) || '正常节奏');
-        beats.appendChild(bar);
-      }
-
-      var meta2 = document.createElement('div');
-      meta2.className = 'emo-meta';
-      meta2.innerHTML = '<span>' + phrases + ' 条短语</span>' +
-        (micro ? '<span>micro ×' + micro + '</span>' : '') +
-        (confirm ? '<span>confirm ×' + confirm + '</span>' : '');
+      var meta = document.createElement('div');
+      meta.className = 'emo-meta';
+      meta.innerHTML = '<span>32 帧 · 5s 循环</span><span>GIF 直挂自播</span>';
 
       var link = document.createElement('a');
       link.className = 'emo-link';
@@ -116,19 +80,14 @@ window.__homeView = (function () {
       link.textContent = '在 Bot 演示中打开 →';
 
       body.appendChild(head);
-      body.appendChild(beats);
-      body.appendChild(meta2);
+      body.appendChild(meta);
       body.appendChild(link);
       card.appendChild(stage);
       card.appendChild(body);
       grid.appendChild(card);
 
-      agents.push(new window.XiaodaiAgent(sprite, {
-        theme: id + '_16',
-        playback: 'loop',
-        scale: 0.75,
-        layer: 'alpha'
-      }));
+      /* 图鉴卡片 = 真实交付素材直挂（构造即预载该主题，自播循环） */
+      galleryAgents.push(new window.XiaodaiAgent(sprite, { basePath: 'gif/', theme: id }));
     });
   }
 
@@ -161,8 +120,6 @@ window.__homeView = (function () {
 
   api.init = function () {
     if (api.ready) return api;
-    M = window.XIAODAI_MANIFEST;
-    P = window.XiaodaiReactionBot.Planner;
     $ = function (id) { return document.getElementById(id); };
     buildHero();
     buildGallery();
@@ -171,17 +128,9 @@ window.__homeView = (function () {
     return api;
   };
 
-  api.pause = function () {
-    if (!api.ready) return;
-    if (heroBot && heroBot.playing) heroBot.pause();
-    for (var i = 0; i < agents.length; i++) agents[i].pause();
-  };
-
-  api.resume = function () {
-    if (!api.ready) return;
-    if (heroBot && !heroBot.playing) heroBot.start();
-    for (var i = 0; i < agents.length; i++) agents[i].play();
-  };
+  /* GIF 由浏览器自播，无帧驱动定时器——SPA 路由的暂停/恢复为空操作 */
+  api.pause = function () {};
+  api.resume = function () {};
 
   return api;
 })();
