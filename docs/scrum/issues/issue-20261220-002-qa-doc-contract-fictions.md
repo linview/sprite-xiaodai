@@ -2,12 +2,12 @@
 id: "ISSUE-20261220-002"
 title: "QA 验收 STORY-1-02 文档契约缺陷：classifier null 回退虚构 + 触发示例假命中 + 事件/体积/管线描述失真"
 severity: "P1"
-status: "FIXED"
+status: "CLOSED"
 created: "2026-12-20"
 confirmed_date: "2026-12-20"
 fixing_date: "2026-12-20"
 fixed_date: "2026-12-20"
-closed_date: ""
+closed_date: "2026-12-20"
 closed_by: "dac5507"
 related_story: "STORY-1-02"
 reported_by: "QA 对抗验收（独立 Agent，二轮）"
@@ -52,7 +52,9 @@ STORY-1-02（commits `1773478` / `8b29bbb`）独立对抗验收结论 **PASS wit
 
 ## 处置与回归
 
-修复 commit `dac5507`（11 文件 + 归档两 zip 重打）：修复后全链复跑 `release.py --zip` 全过（预检 42/42 + 素材 8/8 + 三档自检 + Node 冒烟）；文档行为断言 36 条 Node 实测全 PASS；`releases/v3.0.0` bot 档 docs 与 dist 逐文件 diff 一致、`xiaodai.js` 三方指纹 b88d925c 不变。PR merge 后置 CLOSED。
+修复 commit `dac5507`（11 文件 + 归档两 zip 重打）：修复后全链复跑 `release.py --zip` 全过（预检 42/42 + 素材 8/8 + 三档自检 + Node 冒烟）；文档行为断言 36 条 Node 实测全 PASS；`releases/v3.0.0` bot 档 docs 与 dist 逐文件 diff 一致、`xiaodai.js` 三方指纹 b88d925c 不变。
+
+QA 二轮复核（2026-12-20）：**PASS with notes**——M1/M2 + m1–m9 修复如实无虚报（QA 40/40 断言独立复测、门禁独立复跑全绿、归档与 dist 逐文件核对）；复核新发现三项小修（pack_min 配图替换误伤随包 SVG + 发布SOP 组装归属笔误 + badge 体积）以 commit `387e95c` 修复并重归档（修法较 QA 建议更彻底：存在性按档内判定，同时堵住工程仓 PNG 引用泄漏与 `../gif/` 留档引用裂图）。PR #5 merge 后转 CLOSED。
 
 ---
 **维护者**: linview
