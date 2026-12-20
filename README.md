@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-brightgreen)](https://linview.github.io/sprite-xiaodai/)
 ![version](https://img.shields.io/badge/version-3.0.0-0052cc)
 ![dependencies](https://img.shields.io/badge/dependencies-0-green)
-![bundle](https://img.shields.io/badge/min%20bundle-4.5_MB-9cf)
+![bundle](https://img.shields.io/badge/min%20bundle-4.7_MB-9cf)
 ![sprite](https://img.shields.io/badge/sprite-320%C3%97364%20%C2%B7%206%20themes-orange)
 
 > 同一个角色、6 种情绪，每主题一张 32 帧 GIF（5 秒循环直挂）。
