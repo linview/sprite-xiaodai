@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
 const DEMO = join(SRC, 'demo');
-const VERSION = '2.0.2';
+const VERSION = '3.0.0';
 
 /* 可选参数（供 tools/pack_min.py 生成精简运行时包时使用）：
  *   --manifest=<path>  用指定的 manifest.json 内联进 xiaodai.js
@@ -92,17 +92,22 @@ function buildBundle() {
  * 单文件 · 零依赖 · 浏览器全局 / CommonJS 双模式
  *
  * 内含三部分：
- *   1. XIAODAI_MANIFEST      资源清单（12 个主题：6×8 帧原版 + 6×16 帧稳定版）
- *   2. XiaodaiAgent          sprite 播放组件（8 / 16 帧通用）
- *   3. XiaodaiReactionBot    随机动作短语编排 + 情绪顿挫感 + 消息情绪识别
+ *   1. XIAODAI_MANIFEST      资源清单（v3 守成 GIF 档：6 主题 {theme}_32.gif 直挂）
+ *   2. XiaodaiAgent          GIF 直挂播放组件（预载缓存 + 原子换 src，无帧驱动逻辑）
+ *   3. XiaodaiReactionBot     响应层编排：情绪识别 + 预载排队 + 事件协议 + 可插拔识别器
+ *
+ * 素材按约定寻址：{basePath}{theme}_32.gif（320×364，5 秒循环自播）
  *
  * 浏览器：
  *   <script src="xiaodai.js"></script>
- *   const bot = new XiaodaiReactionBot(document.getElementById('avatar'), { theme: 'answering' });
+ *   const bot = new XiaodaiReactionBot(document.getElementById('avatar'), { basePath: 'gif/', theme: 'answering' });
  *   bot.reactToMessage('这是什么意思？');
  *
  * CommonJS / Node：
- *   const { XiaodaiReactionBot, Planner, manifest } = require('./xiaodai.js');
+ *   const { XiaodaiReactionBot, classifyMessage, THEMES, manifest } = require('./xiaodai.js');
+ *
+ * v2 帧驱动 API（Planner / playPhrase / cadence / liveliness / seed…）在 v3 不存在，
+ * 见 docs/design/system_architecture_v3.0.md §4。
  *
  * 本文件由 tools/build.mjs 生成，请改 src/ 下的源码后重新构建。
  */
@@ -124,7 +129,8 @@ ${bot}
     manifest: root.XIAODAI_MANIFEST,
     XiaodaiAgent: root.XiaodaiAgent,
     XiaodaiReactionBot: root.XiaodaiReactionBot,
-    Planner: root.XiaodaiReactionBot && root.XiaodaiReactionBot.Planner,
+    classifyMessage: root.XiaodaiReactionBot && root.XiaodaiReactionBot.classifyMessage,
+    THEMES: root.XiaodaiReactionBot && root.XiaodaiReactionBot.THEMES,
     createAgent: function (el, options) { return new root.XiaodaiAgent(el, options); },
     createBot: function (el, options) { return new root.XiaodaiReactionBot(el, options); }
   };
