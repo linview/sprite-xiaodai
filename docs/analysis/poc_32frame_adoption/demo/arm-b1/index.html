@@ -42,13 +42,14 @@
     <label class="chk"><input type="checkbox" id="logframe"> 记录 frame 事件</label>
   </div>
   <div class="params">
-    URL 参数（<code>?seed=&amp;jump=&amp;pause=&amp;speed=</code>）：
+    URL 参数（<code>?seed=&amp;jump=&amp;jumpMax=&amp;pause=&amp;speed=</code>）：
     <label>seed</label><input id="p-seed" type="number" />
     <label>speed</label><input id="p-speed" type="number" step="0.25" min="0.25" max="4" />
     <button id="apply">应用 seed/speed（重载）</button><br>
     <label>jump</label><input id="p-jump" type="range" min="0" max="1" step="0.05" /><span id="v-jump"></span>
     <label>pause</label><input id="p-pause" type="range" min="0" max="1" step="0.05" /><span id="v-pause"></span>
-    （jump/pause 实时生效，seed/speed 重载生效）
+    <label>跳变幅度上限</label><input id="p-jumpmax" type="range" min="0" max="10" step="1" /><span id="v-jumpmax"></span>
+    （jump/pause/幅度实时生效；0~1 = 关闭跳变；收窄幅度可验「跳帧感」连贯性；seed/speed 重载生效）
   </div>
   <div id="log"></div>
 </div>
@@ -66,10 +67,11 @@
   if (!isFinite(seed)) seed = 20261212;
   var jump = num(q.get('jump'), 0.25, 0, 1);
   var pause = num(q.get('pause'), 0.15, 0, 1);
+  var jumpMax = num(q.get('jumpMax'), 10, 0, 10);
   var speed = num(q.get('speed'), 1, 0.25, 4);
 
   var bot = new XiaodaiB1(document.getElementById('stage'), {
-    theme: 'answering', basePath: '../../', seed: seed, jump: jump, pause: pause, speed: speed
+    theme: 'answering', basePath: '../../', seed: seed, jump: jump, pause: pause, jumpMax: jumpMax, speed: speed
   });
 
   var logEl = document.getElementById('log');
@@ -80,7 +82,7 @@
     logEl.appendChild(div);
     logEl.scrollTop = logEl.scrollHeight;
   }
-  log('初始化：seed=' + seed + ' jump=' + jump + ' pause=' + pause + ' speed=' + speed + '（6 主题 sheet 预载中，切换零闪白）');
+  log('初始化：seed=' + seed + ' jump=' + jump + ' jumpMax=' + jumpMax + ' pause=' + pause + ' speed=' + speed + '（6 主题 sheet 预载中，切换零闪白）');
 
   var statusEl = document.getElementById('status');
   var logFrame = document.getElementById('logframe');
@@ -141,11 +143,17 @@
   vPause.textContent = pause.toFixed(2);
   jumpEl.oninput = function () { bot.setJump(parseFloat(this.value)); vJump.textContent = parseFloat(this.value).toFixed(2); };
   pauseEl.oninput = function () { bot.setPause(parseFloat(this.value)); vPause.textContent = parseFloat(this.value).toFixed(2); };
+  var jumpMaxEl = document.getElementById('p-jumpmax');
+  var vJumpMax = document.getElementById('v-jumpmax');
+  jumpMaxEl.value = jumpMax;
+  vJumpMax.textContent = jumpMax;
+  jumpMaxEl.oninput = function () { bot.setJumpMax(parseInt(this.value, 10)); vJumpMax.textContent = this.value; };
   document.getElementById('apply').onclick = function () {
     var params = new URLSearchParams();
     params.set('seed', String(parseInt(seedInput.value, 10) || 20261212));
     params.set('jump', jumpEl.value);
     params.set('pause', pauseEl.value);
+    params.set('jumpMax', jumpMaxEl.value);
     var sp = parseFloat(speedInput.value);
     params.set('speed', String(isFinite(sp) && sp > 0 ? sp : 1));
     location.search = params.toString();

@@ -29,8 +29,9 @@
   var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
   var VERSION = '3.0.0-poc-fallback';
 
-  /* 与 v2.0.x classifyMessage 同源的中英文规则（src/xiaodai-reaction-bot.js:406-412），
-     persona.classifier 可整体覆盖。 */
+  /* 中英文规则：骨架与 v2.0.x classifyMessage 同源（src/xiaodai-reaction-bot.js），
+     但 overwhelmed 词表已扩充（盲评反馈：疲惫/无语/心累/无奈等场景原先全部漏回 waiting），
+     persona.classifier 可整体覆盖。高危单字（累/烦/难）刻意不收，避免「累加/麻烦/好难」误报。 */
   function classifyMessage(text, customClassifier) {
     if (typeof customClassifier === 'function') {
       var custom = customClassifier(String(text == null ? '' : text)) || {};
@@ -44,7 +45,7 @@
     if (!s) return { emotion: 'waiting', matched: '', score: 0 };
     var rules = [
       { emotion: 'apologizing', re: /(抱歉|对不起|不好意思|失误|我的锅|sorry|apologize|apology)/i },
-      { emotion: 'overwhelmed', re: /(崩溃|受不了|太累|压力|顶不住|急|紧急|炸了|救命|别催|urgent|asap|stressed|overwhelm)/i },
+      { emotion: 'overwhelmed', re: /(崩溃|崩了|受不了|太累|好累|心累|累死|累趴|疲惫|乏力|压力|顶不住|急|紧急|炸了|救命|别催|无语|服了|麻了|裂开|破防|无奈|唉|叹气|难搞|搞不定|没辙|没办法了|摆烂|躺平|不想干|干不动|烦死|好烦|太烦|烦躁|心塞|心态崩|urgent|asap|stressed|overwhelm)/i },
       { emotion: 'confused', re: /(\?|？|不懂|不明白|奇怪|什么叫|为什么|怎么回事|怎么弄|what|why|how|confus|unclear)/i },
       { emotion: 'working', re: /(代码|文件|表格|运行|生成|处理|执行|分析|汇总|写入|查一下|任务|工作|code|file|run|build|analyz|task)/i },
       { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|hello|hi |explain|answer|tell me)/i }

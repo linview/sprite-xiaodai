@@ -47,6 +47,6 @@ python3 -m http.server 8032
 
 ## 各臂可调参数（观感调优用）
 
-- B1：URL 参数 `?seed=&speed=&jump=&pause=`（跳变/停顿概率可调到 0 对比裸循环）
+- B1：URL 参数 `?seed=&speed=&jump=&jumpMax=&pause=`（跳变/停顿概率可调到 0 对比裸循环；`jumpMax` 为跳变幅度上限，0~1 关闭、2~4 收窄复验连贯性，默认 10）
 - C：URL 参数 `?seed=&liveliness=`（现有 bot 的既有参数语义）
 - 守成：预载全部主题按钮（验证切换零等待的工程化效果）
