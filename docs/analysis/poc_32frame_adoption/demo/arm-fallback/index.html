@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>xiaodai POC · 守成臂（GIF 循环 + 主题切换）</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; padding: 24px; background: #f4f6fa; color: #1c2733; transition: background .4s; }
+  body.dark { background: #12161f; color: #d7dee8; }
+  h1 { font-size: 18px; } .sub { color: #7a8aa0; font-size: 12px; margin-bottom: 16px; }
+  .stage { width: 320px; height: 364px; margin: 0 auto 16px; border-radius: 12px; background: #e8ecf4; box-shadow: 0 6px 24px rgba(20,30,50,.12); }
+  body.dark .stage { background: #1c2230; }
+  .panel { max-width: 520px; margin: 0 auto; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  button { padding: 6px 12px; border-radius: 8px; border: 1px solid #c8d2e0; background: #fff; cursor: pointer; font-size: 13px; }
+  body.dark button { background: #232b3b; border-color: #3a455a; color: #d7dee8; }
+  button.active { background: #3b74ff; border-color: #3b74ff; color: #fff; }
+  input[type=text] { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #c8d2e0; font-size: 13px; }
+  #log { margin-top: 12px; font-size: 12px; font-family: ui-monospace, monospace; max-height: 160px; overflow-y: auto; background: rgba(127,127,127,.08); border-radius: 8px; padding: 8px; }
+  .log-line { padding: 1px 0; opacity: .85; }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <h1>守成臂（arm-fallback）：GIF 循环 + 情绪主题切换</h1>
+    <div class="sub">GIF 自循环体现情绪主题，工程量在响应层：预载完成度检测 + 切换零闪白 + 事件协议 + 可插拔识别器。无帧驱动行为层。</div>
+    <div id="stage" class="stage"></div>
+    <div class="row">
+      <input id="msg" type="text" placeholder="输入消息，如「这是什么意思？」回车发送" />
+    </div>
+    <div class="row" id="themes"></div>
+    <div class="row">
+      <button id="bg">深/浅背景切换（验 GIF 硬边）</button>
+      <button id="preheat">预载全部 6 主题</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+<script src="xiaodai-fallback.js"></script>
+<script>
+  var bot = new XiaodaiFallback(document.getElementById('stage'), { basePath: '../assets/gif/', theme: 'answering' });
+  var logEl = document.getElementById('log');
+  function log(line) {
+    var div = document.createElement('div');
+    div.className = 'log-line';
+    div.textContent = new Date().toLocaleTimeString() + '  ' + line;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  bot.on('reaction', function (e) { log('reaction: "' + e.text + '" → ' + e.emotion + (e.matched ? '（命中 ' + e.matched + '）' : '（未命中，回 waiting）')); });
+  bot.on('emotion', function (e) { log('emotion: → ' + e.theme); });
+  bot.on('error', function (e) { log('error: ' + e.message); });
+
+  var themeBtns = {};
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var wrap = document.getElementById('themes');
+  THEMES.forEach(function (t) {
+    var b = document.createElement('button');
+    b.textContent = t;
+    b.onclick = function () { bot.request({ emotion: t }); setActive(t); };
+    wrap.appendChild(b);
+    themeBtns[t] = b;
+  });
+  function setActive(t) { THEMES.forEach(function (x) { themeBtns[x].classList.toggle('active', x === t); }); }
+  setActive('answering');
+
+  document.getElementById('msg').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && this.value.trim()) {
+      var r = bot.reactToMessage(this.value);
+      setActive(r.emotion);
+      this.value = '';
+    }
+  });
+  document.getElementById('bg').onclick = function () { document.body.classList.toggle('dark'); };
+  document.getElementById('preheat').onclick = function () {
+    log('预载全部主题…');
+    var left = THEMES.length;
+    THEMES.forEach(function (t) { bot.preloader.ready(t, function () { if (--left === 0) log('全部就绪，后续切换零等待'); }); });
+  };
+</script>
+</body>
+</html>

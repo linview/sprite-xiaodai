@@ -194,6 +194,8 @@ flowchart LR
 
 ## 假设表（POC 验证对象）
 
+> POC 执行后假设状态的**单一权威**：[poc_32frame_adoption/README.md](poc_32frame_adoption/README.md)（机器判据已收口：H1/H2/H5/H10 硬判据全过；观感判据待盲评，裁决规则预注册）。下表「初验」为 proposal 写作时点的调研快照。
+
 | # | 关键假设 | 验证方法 | pass 判据 | fail 时的设计影响 | 初验 |
 |---|---|---|---|---|---|
 | H1 | 6 主题 × 32 帧规格一致 | 逐帧 PIL 校验 | 全部 320×364 RGBA | 导入工具补修复步骤 | ✅ 已过 |
