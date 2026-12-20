@@ -16,7 +16,7 @@ verification_evidence: []
 dependencies:
   - "STORY-1-01"
 tags: ["v0.3.0", "release", "demo"]
-version: "1.2"
+version: "1.3"
 created_at: "2026-12-20"
 updated_at: "2026-12-20"
 ---
@@ -82,8 +82,10 @@ updated_at: "2026-12-20"
 | POC 清理回归 | 清理后全链复跑全绿 | git rm 六项（11 文件）；保留基线（POC 两 README / arm-b1 / assets/sheets WebP）在库 |
 | 版本号三处一致 | build.mjs `VERSION` / manifest `version` / README badge 均 **3.0.0** | 1-01 已验；README 换轨后复核 |
 | 归档 | `releases/v3.0.0/`（min + bot 解包 + 两 zip，18 MB）+ releases/README v3 换轨 | v2.0.1 先例同构 |
+| **[QA]** 独立对抗验收（一轮） | **PASS with notes**——门禁/E2E 22 断言/UAT 3/3/POC 清理/落档诚实度全部独立复现，无验证造假 | 发现 M1/M2（使用文档虚构 null 回退 + 触发示例假命中，已随归档 zip）+ m1–m9 文档失真 → [ISSUE-20261220-002](../issues/issue-20261220-002-qa-doc-contract-fictions.md) |
+| **[QA]** 二轮修复回归 | 修复 commit `dac5507`：文档行为断言 36 条 Node 实测全 PASS + `release.py --zip` 全链复跑全过 + 归档重打（bot 档 docs 与 dist 逐文件一致、xiaodai.js 指纹 b88d925c 不变） | GitHub Release 发布前假契约已清除，Phase 6 出档无阻 |
 
-**遗留到 Phase 6（PR merge 后执行）**：GitHub Release v3.0.0（tag 指向 main 合并 commit，gh release create --latest + zip 资产 + sha256 校验和）→ issue #4 闭环评论（release 链接）→ issue-20261220-001 转 CLOSED → Epic AC 全勾收口。
+**遗留到 Phase 6（PR merge 后执行）**：GitHub Release v3.0.0（tag 指向 main 合并 commit，gh release create --latest + zip 资产 + sha256 校验和）→ issue #4 闭环评论（release 链接）→ issue-20261220-001 / issue-20261220-002 转 CLOSED → Epic AC 全勾收口。
 
 ## 依赖关系
 
