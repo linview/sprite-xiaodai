@@ -1,5 +1,5 @@
 /* magic-xiaodai Reaction Bot 编排器（v3.0.0 守成 GIF 档）
- * 移植自 POC 守成出口运行时（docs/analysis/poc_32frame_adoption/demo/arm-fallback/xiaodai-fallback.js，已双端验证）。
+ * 移植自 POC 守成出口运行时（docs/analysis/poc_32frame_adoption/demo/arm-fallback/xiaodai-fallback.js，已双端验证；蓝本目录已随 STORY-1-02 POC 清理退役，git 历史可溯）。
  *
  * 交付面（守成）：GIF 自循环体现情绪主题 + 响应层工程化。
  *   - 内部驱动一个 XiaodaiAgent（GIF 直挂），预载完成度检测 + 切换不闪白 + 事件协议 + 可插拔识别器
