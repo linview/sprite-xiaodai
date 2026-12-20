@@ -30,7 +30,7 @@
 <body>
 <div class="panel">
   <h1>B1 臂（arm-b1）：32 帧顺序环播 + JitterLoop 循环扰动</h1>
-  <div class="sub">行为层：逐帧顺序环播为基线，叠加循环级扰动——稳定帧近相位跳变（jump cut）、每轮 ±8% 速率、top-8 高稳定帧凝视停顿；主题切换在 top-8 稳定帧边界落地（换 sheet 零闪白，新主题帧 1 锚点起播）。同素材同框架，与守成臂盲评对比。</div>
+  <div class="sub">v0.3.0 定案版（design v2.0 §4）：顺序环播为基线，叠加轻扰动——窄跳变（幅度 ±2~3，`jumpMax` 默认 3，可调 0~1 关闭）、每轮 ±8% 速率、top-8 高稳定帧凝视停顿；主题切换在 top-8 边界落地（换 sheet 零闪白，新主题帧 1 锚点起播）。识别词表为 6 主题增强版（§3.2）。</div>
   <div id="stage" class="stage" aria-label="xiaodai 情绪精灵"></div>
   <div id="status">…</div>
   <div class="row">
@@ -67,7 +67,7 @@
   if (!isFinite(seed)) seed = 20261212;
   var jump = num(q.get('jump'), 0.25, 0, 1);
   var pause = num(q.get('pause'), 0.15, 0, 1);
-  var jumpMax = num(q.get('jumpMax'), 10, 0, 10);
+  var jumpMax = num(q.get('jumpMax'), 3, 0, 10);
   var speed = num(q.get('speed'), 1, 0.25, 4);
 
   var bot = new XiaodaiB1(document.getElementById('stage'), {

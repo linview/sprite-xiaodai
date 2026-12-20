@@ -2,7 +2,7 @@
 
 proposal：[research_32frame_adoption_v2.md](../research_32frame_adoption_v2.md)（假设表 H1~H12 与三出口裁决规则）
 
-**状态**：机器可验判据全部收口（本报告）；观感盲评已回初步反馈（2026-12-20，见 §六），盲评入口：[demo/README.md](demo/README.md)。
+**状态**：POC 已收口——机器判据全部通过；观感盲评经复验定案（2026-12-20 验收者确认「效果可以了」→ 采纳 B1 窄跳变默认档 + 守成 GIF 兜底组合，C 臂出局，后续见 [../../design/system_architecture_v2.0.md](../../design/system_architecture_v2.0.md)）。盲评过程记录见 §六，入口：[demo/README.md](demo/README.md)。
 
 ---
 
