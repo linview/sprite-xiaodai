@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>xiaodai POC · B1 臂（JitterLoop 环播扰动）</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; padding: 24px; background: #f4f6fa; color: #1c2733; transition: background .4s; }
+  body.dark { background: #12161f; color: #d7dee8; }
+  h1 { font-size: 18px; } .sub { color: #7a8aa0; font-size: 12px; margin-bottom: 16px; }
+  .stage { width: 320px; height: 364px; margin: 0 auto 4px; border-radius: 12px; background: #e8ecf4; box-shadow: 0 6px 24px rgba(20,30,50,.12); }
+  body.dark .stage { background: #1c2230; }
+  #status { width: 320px; margin: 0 auto 12px; font-size: 12px; font-family: ui-monospace, monospace; color: #7a8aa0; text-align: center; }
+  .panel { max-width: 520px; margin: 0 auto; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  button { padding: 6px 12px; border-radius: 8px; border: 1px solid #c8d2e0; background: #fff; cursor: pointer; font-size: 13px; }
+  body.dark button { background: #232b3b; border-color: #3a455a; color: #d7dee8; }
+  button.active { background: #3b74ff; border-color: #3b74ff; color: #fff; }
+  input[type=text] { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #c8d2e0; font-size: 13px; }
+  body.dark input[type=text] { background: #232b3b; border-color: #3a455a; color: #d7dee8; }
+  input[type=number] { width: 90px; padding: 4px 6px; border-radius: 8px; border: 1px solid #c8d2e0; font-size: 12px; }
+  body.dark input[type=number] { background: #232b3b; border-color: #3a455a; color: #d7dee8; }
+  input[type=range] { width: 110px; }
+  .params { font-size: 12px; color: #7a8aa0; background: rgba(127,127,127,.08); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .params label { margin-right: 2px; }
+  .chk { font-size: 12px; color: #7a8aa0; display: flex; align-items: center; gap: 4px; }
+  #log { margin-top: 12px; font-size: 12px; font-family: ui-monospace, monospace; max-height: 200px; overflow-y: auto; background: rgba(127,127,127,.08); border-radius: 8px; padding: 8px; }
+  .log-line { padding: 1px 0; opacity: .85; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>B1 臂（arm-b1）：32 帧顺序环播 + JitterLoop 循环扰动</h1>
+  <div class="sub">行为层：逐帧顺序环播为基线，叠加循环级扰动——稳定帧近相位跳变（jump cut）、每轮 ±8% 速率、top-8 高稳定帧凝视停顿；主题切换在 top-8 稳定帧边界落地（换 sheet 零闪白，新主题帧 1 锚点起播）。同素材同框架，与守成臂盲评对比。</div>
+  <div id="stage" class="stage" aria-label="xiaodai 情绪精灵"></div>
+  <div id="status">…</div>
+  <div class="row">
+    <input id="msg" type="text" placeholder="输入消息，如「这是什么意思？」回车发送" />
+  </div>
+  <div class="row" id="themes"></div>
+  <div class="row">
+    <button id="bg">深/浅背景切换</button>
+    <label class="chk"><input type="checkbox" id="logframe"> 记录 frame 事件</label>
+  </div>
+  <div class="params">
+    URL 参数（<code>?seed=&amp;jump=&amp;pause=&amp;speed=</code>）：
+    <label>seed</label><input id="p-seed" type="number" />
+    <label>speed</label><input id="p-speed" type="number" step="0.25" min="0.25" max="4" />
+    <button id="apply">应用 seed/speed（重载）</button><br>
+    <label>jump</label><input id="p-jump" type="range" min="0" max="1" step="0.05" /><span id="v-jump"></span>
+    <label>pause</label><input id="p-pause" type="range" min="0" max="1" step="0.05" /><span id="v-pause"></span>
+    （jump/pause 实时生效，seed/speed 重载生效）
+  </div>
+  <div id="log"></div>
+</div>
+
+<script src="xiaodai-b1.js"></script>
+<script>
+  /* URL 参数面板：?seed=&jump=&pause=&speed= */
+  var q = new URLSearchParams(location.search);
+  function num(v, d, min, max) {
+    var n = parseFloat(v);
+    if (!isFinite(n)) return d;
+    return Math.max(min, Math.min(max, n));
+  }
+  var seed = parseInt(q.get('seed'), 10);
+  if (!isFinite(seed)) seed = 20261212;
+  var jump = num(q.get('jump'), 0.25, 0, 1);
+  var pause = num(q.get('pause'), 0.15, 0, 1);
+  var speed = num(q.get('speed'), 1, 0.25, 4);
+
+  var bot = new XiaodaiB1(document.getElementById('stage'), {
+    theme: 'answering', basePath: '../../', seed: seed, jump: jump, pause: pause, speed: speed
+  });
+
+  var logEl = document.getElementById('log');
+  function log(line) {
+    var div = document.createElement('div');
+    div.className = 'log-line';
+    div.textContent = new Date().toLocaleTimeString() + '  ' + line;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  log('初始化：seed=' + seed + ' jump=' + jump + ' pause=' + pause + ' speed=' + speed + '（6 主题 sheet 预载中，切换零闪白）');
+
+  var statusEl = document.getElementById('status');
+  var logFrame = document.getElementById('logframe');
+  function jumpDelta(from, to) {
+    var fwd = ((to - from + 31) % 32) + 1;
+    return fwd <= 16 ? '+' + fwd : '-' + (32 - fwd);
+  }
+  bot.on('frame', function (e) {
+    statusEl.textContent = e.theme + ' · 帧 ' + e.phase + '/32 · 速率 ×' + e.rate.toFixed(3);
+    if (logFrame.checked) log('frame: ' + e.theme + ' #' + e.phase);
+  });
+  bot.on('jump', function (e) { log('jump: 帧 ' + e.from + ' → ' + e.to + '（' + jumpDelta(e.from, e.to) + '，jump cut）'); });
+  bot.on('pause', function (e) { log('pause: 帧 ' + e.phase + ' 凝视 ' + e.duration + 'ms'); });
+  bot.on('emotion', function (e) {
+    log('emotion: → ' + e.theme + (e.immediate ? '（setEmotion 立即切换）' : '（top-8 稳定帧边界切换）'));
+    setActive(e.theme);
+  });
+  bot.on('reaction', function (e) {
+    log('reaction: "' + e.text + '" → ' + e.emotion + (e.matched ? '（命中 ' + e.matched + '）' : '（未命中，回 waiting）'));
+  });
+  bot.on('error', function (e) { log('error: ' + e.message); });
+
+  /* 6 情绪按钮（与 arm-fallback 同框架） */
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var themeBtns = {};
+  var wrap = document.getElementById('themes');
+  THEMES.forEach(function (t) {
+    var b = document.createElement('button');
+    b.textContent = t;
+    b.onclick = function () { bot.request({ emotion: t }); setActive(t); };
+    wrap.appendChild(b);
+    themeBtns[t] = b;
+  });
+  function setActive(t) { THEMES.forEach(function (x) { themeBtns[x].classList.toggle('active', x === t); }); }
+  setActive('answering');
+
+  document.getElementById('msg').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && this.value.trim()) {
+      var r = bot.reactToMessage(this.value);
+      setActive(r.emotion);
+      this.value = '';
+    }
+  });
+  document.getElementById('bg').onclick = function () { document.body.classList.toggle('dark'); };
+
+  /* 参数面板：jump/pause 滑杆实时生效；seed/speed 走 URL 重载 */
+  var seedInput = document.getElementById('p-seed');
+  var speedInput = document.getElementById('p-speed');
+  var jumpEl = document.getElementById('p-jump');
+  var pauseEl = document.getElementById('p-pause');
+  var vJump = document.getElementById('v-jump');
+  var vPause = document.getElementById('v-pause');
+  seedInput.value = seed;
+  speedInput.value = speed;
+  jumpEl.value = jump;
+  pauseEl.value = pause;
+  vJump.textContent = jump.toFixed(2);
+  vPause.textContent = pause.toFixed(2);
+  jumpEl.oninput = function () { bot.setJump(parseFloat(this.value)); vJump.textContent = parseFloat(this.value).toFixed(2); };
+  pauseEl.oninput = function () { bot.setPause(parseFloat(this.value)); vPause.textContent = parseFloat(this.value).toFixed(2); };
+  document.getElementById('apply').onclick = function () {
+    var params = new URLSearchParams();
+    params.set('seed', String(parseInt(seedInput.value, 10) || 20261212));
+    params.set('jump', jumpEl.value);
+    params.set('pause', pauseEl.value);
+    var sp = parseFloat(speedInput.value);
+    params.set('speed', String(isFinite(sp) && sp > 0 ? sp : 1));
+    location.search = params.toString();
+  };
+</script>
+</body>
+</html>
