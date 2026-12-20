@@ -49,15 +49,15 @@ def copy_docs(out):
 
     def swap(m):
         alt, path = m.group(1), m.group(2)
-        if os.path.exists(os.path.join(img, path)):
+        if os.path.exists(os.path.join(dst, path)):
             return m.group(0)
-        return f'*（配图「{alt}」{path} 未随演示档发布，见工程仓 docs/images/）*'
+        return f'*（配图「{alt}」{path} 未随本档发布，见工程仓对应目录）*'
 
     for f in sorted(os.listdir(src)):
         if not f.endswith('.md'):
             continue
         text = open(os.path.join(src, f), encoding='utf-8').read()
-        text = re.sub(r'!\[([^\]]*)\]\((images/[^)\s]+)\)', swap, text)
+        text = re.sub(r'!\[([^\]]*)\]\((\.\./gif/[^)\s]+|images/[^)\s]+)\)', swap, text)
         with open(os.path.join(dst, f), 'w', encoding='utf-8') as fh:
             fh.write(text)
         n += 1

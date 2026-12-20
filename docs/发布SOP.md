@@ -55,7 +55,7 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 |---|---|---|
 | ① 预检 | `node tests/verify.mjs`（运行时逻辑 42 项）+ `python3 tests/verify_assets.py`（素材门禁 8 项：尺寸/帧数/逐帧时长/透明索引/sha256 冻结指纹） | ✅ |
 | ② 构建 | `node tools/build.mjs` 由 `src/` 重新生成 `xiaodai.js` 与两个演示页 | ✅ |
-| ③ 组装 | 生成三档产物（见下表）；**min/bot 档裁剪清单（去 `webp_archive`）并用裁剪后的清单重新构建 `xiaodai.js`**；full 档清单不裁剪（`docs/analysis/` 随包，`webp_archive` 引用有效），由 `tools/pack_min.py` 组装（GIF 原样直拷，无转码） | ✅ |
+| ③ 组装 | 生成三档产物（见下表）；**min/bot 档由 `tools/pack_min.py` 组装（裁剪清单去 `webp_archive` 并用裁剪后的清单重新构建 `xiaodai.js`，GIF 原样直拷，无转码）**；full 档由 `release.py` 的 `assemble_full` 组装（清单不裁剪，`docs/analysis/` 随包，`webp_archive` 引用有效） | ✅ |
 | ④ 自检 | 边界检查（工程资产不得出现）+ 清单路径全部存在 + GIF 逐主题字节一致 + Node 冒烟（require / 版本 / 主题数 / 词表识别 / Planner 负向断言） | 报告问题 |
 | ⑤ 清单 | 写 `dist/RELEASE.json`（时间、档位、文件数、体积、主题列表、`xiaodai.js` 的 sha256） | — |
 
