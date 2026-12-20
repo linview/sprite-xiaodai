@@ -3,24 +3,24 @@
 设计文档：[design/system_architecture_v3.0.md](../../design/system_architecture_v3.0.md)（交互原理 §2 / 主题映射 §3 / **对外接口协议 §4** / 素材 §5）
 POC 裁决记录：[../README.md](../README.md)（终裁：行为层抽帧/跳帧无解，本期 GIF 守成交付；素材保留待后续）
 
-## 两页定位
+## 页面处置状态（2026-12-20 POC 清理收口）
 
-| 页面 | 定位 | 素材 |
+| 页面 | 状态 | 说明 |
 |---|---|---|
-| `arm-fallback/` | **本期交付形态演示**：GIF 按主题播放 + 响应层完整能力——预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器（词表 v0.3.0 增强版）；对应 design v3.0 §4 对外接口协议的运行蓝本 | 透明 GIF（1-bit alpha，浅底最佳） |
-| `arm-b1/` | 行为层路线存档演示：JitterLoop 定案参数（`jumpMax` 等），供后续重启研究对照，**不进本期交付** | WebP sheet（2 行 × 16 帧） |
-| `arm-c/` | 归档：POC 已出局臂（短语拼接路线被盲评否定），文件保留仅供裁决追溯，不再维护 | — |
+| `arm-fallback/` | **已清理**（STORY-1-02 POC 清理，git 历史可溯） | 守成运行蓝本已正式化为主包 `src/xiaodai-reaction-bot.js`（STORY-1-01），同框架演示由主仓 `index.html` / `preview-reaction-bot.html` 承接 |
+| `arm-b1/` | **保留** | 行为层路线存档演示：JitterLoop 定案参数（`jumpMax` 等），供后续重启研究对照，**不进本期交付**（WebP sheet，2 行 × 16 帧）。⚠️ 其证据脚本 `verify-b1.mjs` 依赖的 `stable_frames.json` 已随清理删除，脚本不可复跑（git 历史可溯），重启研究时按历史版本恢复该数据 |
+| `arm-c/` | **已清理**（同上，git 历史可溯） | POC 出局臂（短语拼接路线被盲评否定） |
+| `assets/gif/` | **已清理**（同上） | 冗余素材副本；字节基线升级为 `tests/verify_assets.py` `POC_BASELINE_SHA256` 指纹常量 |
 
-## 本地打开
+## 本地打开（仅存档页）
 
 ```bash
-git fetch && git checkout poc-32frame-adoption
 cd docs/analysis/poc_32frame_adoption && python3 -m http.server 8032
-#   http://localhost:8032/demo/arm-fallback/index.html   ← 本期交付形态（主演示）
-#   http://localhost:8032/demo/arm-b1/index.html          ← 行为层存档（对照用）
+#   http://localhost:8032/demo/arm-b1/index.html   ← 行为层存档（对照用）
+#   本期交付形态演示已迁主仓：仓库根 index.html / preview-reaction-bot.html
 ```
 
-## 交互演示动线（建议 3 分钟）
+## 交互演示动线（原 arm-fallback 页结论存档，动线在主仓演示页继续可用）
 
 1. 消息输入回车发送，观察识别 → 主题切换（预载完成零闪白）：
    - 「这是什么意思？」→ confused ；「帮我部署一下」→ working ；「疲惫/无语/唉，服了」→ overwhelmed
