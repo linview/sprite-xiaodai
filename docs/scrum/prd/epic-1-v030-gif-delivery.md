@@ -37,7 +37,7 @@ updated_at: "2026-12-20"
 
 ## Story 列表
 
-- [ ] STORY-1-01: 素材与运行时正式化（GIF 落包 + 守成运行时进 src/ + 词表 + verify 适配）
+- [x] STORY-1-01: 素材与运行时正式化（GIF 落包 + 守成运行时进 src/ + 词表 + verify 适配）
 - [ ] STORY-1-02: 发布档与演示页（release 适配 + 主仓 demo 切换 + 版本历史）
 
 ### 精简映射（design v3.0 §8 原五 Story → 本 Epic 两 Story）
