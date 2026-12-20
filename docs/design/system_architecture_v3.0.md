@@ -267,7 +267,7 @@ XiaodaiFallback.THEMES.forEach(function (t) {
 
 ```js
 const { classifyMessage } = require('./xiaodai-fallback.js');
-classifyMessage('忙死了');   // → { emotion: 'overwhelmed', matched: '忙死', score: 6 }
+classifyMessage('忙死了');   // → { emotion: 'overwhelmed', matched: '忙死', score: 7 }（勘误 2026-12-20：原稿误写 6，实测按 §3.2 公式为 7）
 ```
 
 **无 JS 场景（纯素材直挂）**
@@ -337,10 +337,10 @@ flowchart TD
 
 | 页面 | 定位 |
 |---|---|
-| `demo/arm-fallback/index.html` | **本期交付形态演示**：GIF 按主题播放 + 响应层完整能力（预载/排队/事件/可插拔识别），词表 v0.3.0 增强版 |
+| `demo/arm-fallback/index.html` | **本期交付形态演示**：GIF 按主题播放 + 响应层完整能力（预载/排队/事件/可插拔识别），词表 v0.3.0 增强版（**已随 STORY-1-02 POC 清理退役，git 历史可溯**；同框架演示迁主仓 `index.html` / `preview-reaction-bot.html`） |
 | `demo/arm-b1/index.html` | 行为层路线存档演示（JitterLoop 定案参数可调），供后续重启研究对照，不进交付 |
-| `demo/arm-c/` | POC 出局臂归档，仅供裁决追溯 |
-| `demo/README.md` | 两页定位 + 词表速览 + 本地打开方式 |
+| `demo/arm-c/` | POC 出局臂归档，仅供裁决追溯（**已随 STORY-1-02 POC 清理退役，git 历史可溯**） |
+| `demo/README.md` | 存档页定位 + 词表速览 + 本地打开方式 |
 
 ## 8. 实施路线
 

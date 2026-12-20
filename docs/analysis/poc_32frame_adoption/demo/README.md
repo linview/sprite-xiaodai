@@ -8,7 +8,7 @@ POC 裁决记录：[../README.md](../README.md)（终裁：行为层抽帧/跳�
 | 页面 | 状态 | 说明 |
 |---|---|---|
 | `arm-fallback/` | **已清理**（STORY-1-02 POC 清理，git 历史可溯） | 守成运行蓝本已正式化为主包 `src/xiaodai-reaction-bot.js`（STORY-1-01），同框架演示由主仓 `index.html` / `preview-reaction-bot.html` 承接 |
-| `arm-b1/` | **保留** | 行为层路线存档演示：JitterLoop 定案参数（`jumpMax` 等），供后续重启研究对照，**不进本期交付**（WebP sheet，2 行 × 16 帧） |
+| `arm-b1/` | **保留** | 行为层路线存档演示：JitterLoop 定案参数（`jumpMax` 等），供后续重启研究对照，**不进本期交付**（WebP sheet，2 行 × 16 帧）。⚠️ 其证据脚本 `verify-b1.mjs` 依赖的 `stable_frames.json` 已随清理删除，脚本不可复跑（git 历史可溯），重启研究时按历史版本恢复该数据 |
 | `arm-c/` | **已清理**（同上，git 历史可溯） | POC 出局臂（短语拼接路线被盲评否定） |
 | `assets/gif/` | **已清理**（同上） | 冗余素材副本；字节基线升级为 `tests/verify_assets.py` `POC_BASELINE_SHA256` 指纹常量 |
 

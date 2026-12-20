@@ -29,7 +29,7 @@ full 档随 `docs/` 带入故引用有效。
 | 进交付包 | 不进交付包 | 原因 |
 |---|---|---|
 | `xiaodai.js` `manifest.json` | `src/` `tools/` `*.py` | 源码与工具是研发资产 |
-| `gif/`（6 张守成 GIF） | `sheets/` `frames*/` | v2 帧驱动留档素材，运行时不用 |
+| `gif/`（min/bot 档仅 6 张守成 GIF；full 档为工程仓 `gif/` 整目录投影，含 v2 留档历史素材） | `sheets/` `frames*/` | v2 帧驱动留档素材，运行时不用 |
 | `index.html` `preview-reaction-bot.html` | `raw/` `interp-experiment/` | 上游原图与插值管线是工程资产 |
 | `README.md`；full 档含 `docs/` | `dist/` | 发布产物本身，不递归打包 |
 
@@ -55,7 +55,7 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 |---|---|---|
 | ① 预检 | `node tests/verify.mjs`（运行时逻辑 42 项）+ `python3 tests/verify_assets.py`（素材门禁 8 项：尺寸/帧数/逐帧时长/透明索引/sha256 冻结指纹） | ✅ |
 | ② 构建 | `node tools/build.mjs` 由 `src/` 重新生成 `xiaodai.js` 与两个演示页 | ✅ |
-| ③ 组装 | 生成三档产物（见下表）；标准档**裁剪清单并用裁剪后的清单重新构建 `xiaodai.js`**；min/bot 档由 `tools/pack_min.py` 组装（GIF 原样直拷，无转码） | ✅ |
+| ③ 组装 | 生成三档产物（见下表）；**min/bot 档裁剪清单（去 `webp_archive`）并用裁剪后的清单重新构建 `xiaodai.js`**；full 档清单不裁剪（`docs/analysis/` 随包，`webp_archive` 引用有效），由 `tools/pack_min.py` 组装（GIF 原样直拷，无转码） | ✅ |
 | ④ 自检 | 边界检查（工程资产不得出现）+ 清单路径全部存在 + GIF 逐主题字节一致 + Node 冒烟（require / 版本 / 主题数 / 词表识别 / Planner 负向断言） | 报告问题 |
 | ⑤ 清单 | 写 `dist/RELEASE.json`（时间、档位、文件数、体积、主题列表、`xiaodai.js` 的 sha256） | — |
 
@@ -63,15 +63,16 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 
 | 档位 | 目录 | 体积 | 内容 | 适合 |
 |---|---|---|---|---|
-| 轻量交付 | `dist/release-min/` | **4.5 MB** | `xiaodai.js` + `gif/` + 裁剪清单 + 轻量 README | 纯运行时接入 |
-| 演示交付 | `dist/release-min-bot/` | **4.6 MB** | min + 两个演示页 + 文档正文 | 开箱即看 Reaction Bot |
-| 标准交付 | `dist/release-full/` | **37 MB** | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 首次接入、留全量文档 |
+| 轻量交付 | `dist/release-min/` | **4.7 MB** | `xiaodai.js` + `gif/` + 裁剪清单 + 轻量 README | 纯运行时接入 |
+| 演示交付 | `dist/release-min-bot/` | **4.9 MB** | min + 两个演示页 + 文档正文 | 开箱即看 Reaction Bot |
+| 标准交付 | `dist/release-full/` | **34.8 MB** | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 首次接入、留全量文档 |
 
 三档差异（务必告诉接入方）：
 
 - min/bot 档清单已裁掉 `webp_archive`（留档引用不悬空）；full 档保留（`docs/analysis/` 随包）；
 - min 档没有演示页与文档，接入直接看包内 README；bot 档补齐演示页与文档正文（过程截图 PNG 不随包，正文内换为说明文字）；
-- 三档的 `xiaodai.js` 内容一致（同一裁剪清单重建），素材 GIF 与仓库源逐字节一致。
+- **min/bot 档的 `xiaodai.js` 内容一致**（同一裁剪清单重建）；full 档保留 `webp_archive` 引用，与前两档不同——核对指纹以 `dist/RELEASE.json` 的分档记录为准；
+- 素材 GIF 三档均与仓库源逐字节一致。
 
 ---
 
