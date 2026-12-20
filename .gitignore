@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 *.tmp
 .tmp-*/
+
+# POC 侵入式验证 worktree（用完即弃，不入库）
+.worktrees/
