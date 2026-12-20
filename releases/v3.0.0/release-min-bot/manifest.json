@@ -1,0 +1,91 @@
+{
+  "name": "magic-xiaodai emotion sprites",
+  "version": "3.0.0",
+  "source": "magic-xiaodai.png",
+  "character_lock": "同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像",
+  "delivery": "v3.0.0 守成 GIF 档（design v3.0 §5）：6 主题 {theme}_32.gif 直挂自播 + 响应层工程化（预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器）",
+  "frame": {
+    "width": 320,
+    "height": 364,
+    "count": 32,
+    "layout": "video-sample-32（留档 sheet 为 2 行 × 16 列，5120×728）",
+    "unit": "px",
+    "format": "GIF（交付档）/ WebP（留档）",
+    "archive_sheet_width": 5120,
+    "archive_sheet_height": 728
+  },
+  "usage": {
+    "delivery": "gif/<id>_32.gif：320×364、5 秒循环直挂（<img> 自播），运行时预载完成后原子切换，零闪白",
+    "runtime": "xiaodai.js：浏览器全局直挂 XiaodaiAgent / XiaodaiReactionBot（classifyMessage / THEMES / VERSION 挂构造器静态属性）；Node require 得命名空间 { XiaodaiAgent, XiaodaiReactionBot, classifyMessage, THEMES }",
+    "assets_convention": "素材按 {basePath}{theme}_32.gif 约定寻址，basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径",
+    "classifier": "内置中英文规则情绪识别（design v3.0 §3.2 词表定稿），可经 options.classifier / options.persona.classifier 整体替换",
+    "archive_note": "v2 8/16 帧 PNG sheet（sheets/、frames*/）与本版 32 帧 WebP 留档素材均保留库内，可由素材管线重新生成；v2 帧驱动 manifest 档见 git 历史（2.0.2）"
+  },
+  "themes": [
+    {
+      "id": "waiting",
+      "label": "等待中",
+      "en": "Waiting",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/waiting_32.gif"
+    },
+    {
+      "id": "working",
+      "label": "工作中",
+      "en": "Working",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/working_32.gif"
+    },
+    {
+      "id": "answering",
+      "label": "问答中",
+      "en": "Answering",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/answering_32.gif"
+    },
+    {
+      "id": "confused",
+      "label": "疑惑中",
+      "en": "Confused",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/confused_32.gif"
+    },
+    {
+      "id": "apologizing",
+      "label": "抱歉ing",
+      "en": "Apologizing",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/apologizing_32.gif"
+    },
+    {
+      "id": "overwhelmed",
+      "label": "崩溃中",
+      "en": "Overwhelmed",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/overwhelmed_32.gif"
+    }
+  ],
+  "pack": {
+    "kind": "runtime-min",
+    "asset_format": "gif",
+    "note": "仅含守成 GIF 素材；WebP 留档与 v2 sheet 不随轻量档发布，见工程仓"
+  }
+}

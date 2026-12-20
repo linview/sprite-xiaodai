@@ -68,7 +68,7 @@ v0.3.0 完成素材与交付形态的换代。POC 三臂（B1 JitterLoop / C 短
 
 程序帧驱动的抽帧/跳帧缺陷是**素材与机制的矛盾**（视频采样相邻帧内容连续，程序跳变落点无论如何收窄都是内容不连续点），参数收窄只能缓解不能消除。处置：
 
-- 32 帧 WebP sheet + PNG 帧素材**保留库内**（`import_v3_assets.py` 产线与校验门槛不变），行为层重启时素材就绪；
+- 32 帧 WebP sheet + PNG 帧素材**保留库内**（`import_v3_assets.py` 产线与校验门槛不变；该 POC 导入工具已随 STORY-1-02 POC 清理退役，git 历史可溯——新素材准入走其历史版本校验），行为层重启时素材就绪；
 - JitterLoop 定案参数与状态机**存档于 v2.0**（archive/）与 POC 证据目录，重启时从存档续研；
 - 后续研究方向（不承诺排期）：帧间过渡掩码 / 主题内片段化播放 / 素材重采样提高相邻冗余。
 
@@ -172,7 +172,7 @@ flowchart TD
 
 ## 4. 对外接口协议
 
-本章是 v0.3.0 交付 JS 的**对外契约**，实现蓝本为 POC 守成运行时（`demo/arm-fallback/xiaodai-fallback.js`，已验证：UMD 双端可用、预载零闪白、排队语义、事件协议、识别可插拔）。S2 运行时正式化必须逐条满足本协议。
+本章是 v0.3.0 交付 JS 的**对外契约**，实现蓝本为 POC 守成运行时（`demo/arm-fallback/xiaodai-fallback.js`，已验证：UMD 双端可用、预载零闪白、排队语义、事件协议、识别可插拔；该蓝本目录已随 STORY-1-02 POC 清理退役，git 历史可溯，正式实现在 `src/xiaodai-reaction-bot.js`）。S2 运行时正式化必须逐条满足本协议。
 
 ### 4.1 挂载形态（UMD）
 
@@ -302,6 +302,8 @@ flowchart LR
 ```
 
 ### 5.2 应用计划（v0.3.0 实施 Story 的素材序）
+
+> 实施收口注记（2026-12-20，STORY-1-01/1-02 落地后）：序 1-5 已按计划完成（落包基线以 `tests/verify_assets.py` `POC_BASELINE_SHA256` 指纹常量承担）；序 6 的准入工具 `import_v3_assets.py` 与中间数据 `stable_frames.json` 已随 POC 清理退役（git 历史可溯），行为层重启时按历史版本重跑校验。
 
 1. GIF 素材进包：6 主题 `{theme}_32.gif` 落包内素材目录（POC `demo/arm-fallback/assets/` 已验证字节完整，sha256 校验进包）
 2. `manifest.json` 升 v3：6 主题 GIF 档（`sheet` 寻址字段对 GIF 主题标注直挂模式），WebP/PNG 路径登记留档位

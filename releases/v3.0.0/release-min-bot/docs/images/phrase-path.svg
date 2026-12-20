@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="960" height="320" fill="#f6f8fc"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#131a2b">随机短语 + 安全边界：怎么换动作都不跳帧</text>
+
+  <!-- 左：8 个关键帧成环 -->
+  <text x="60" y="64" font-size="13" fill="#6d7890">8 个关键帧成环，最长路不超过 4 步</text>
+  <g stroke="#c8d4ee" stroke-width="1" fill="none">
+    <circle cx="200" cy="175" r="92"/>
+  </g>
+  <!-- 路径 0→2→3→2→0 -->
+  <g stroke="#2f6bff" stroke-width="2.4" fill="none" stroke-linecap="round">
+    <path d="M200 83 L292 175"/>
+    <path d="M292 175 L265 240"/>
+  </g>
+  <g stroke="#2f6bff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="6 5">
+    <path d="M265 240 Q318 210 292 175"/>
+    <path d="M292 175 Q250 120 200 83"/>
+  </g>
+  <!-- 节点 -->
+  <g fill="#ffffff" stroke="#c8d4ee" stroke-width="1.6">
+    <circle cx="265" cy="110" r="15"/><circle cx="200" cy="267" r="15"/>
+    <circle cx="135" cy="240" r="15"/><circle cx="108" cy="175" r="15"/><circle cx="135" cy="110" r="15"/>
+  </g>
+  <g fill="#2f6bff" stroke="#2f6bff" stroke-width="1.6">
+    <circle cx="200" cy="83" r="15"/><circle cx="292" cy="175" r="15"/><circle cx="265" cy="240" r="15"/>
+  </g>
+  <g font-size="12" text-anchor="middle" fill="#131a2b" font-family="ui-monospace,Menlo,monospace">
+    <text x="200" y="88" fill="#fff">0</text><text x="292" y="180" fill="#fff">2</text><text x="265" y="245" fill="#fff">3</text>
+    <text x="265" y="115">1</text><text x="200" y="272">4</text><text x="135" y="245">5</text>
+    <text x="108" y="180">6</text><text x="135" y="115">7</text>
+  </g>
+  <g font-size="11" text-anchor="middle" fill="#6d7890" font-family="ui-monospace,Menlo,monospace">
+    <text x="200" y="60">k1</text><text x="316" y="150">k3</text><text x="292" y="268">k4</text>
+    <text x="290" y="100">k2</text><text x="200" y="298">k5</text><text x="108" y="266">k6</text>
+    <text x="72" y="180">k7</text><text x="108" y="100">k8</text>
+  </g>
+  <text x="200" y="182" font-size="12" text-anchor="middle" fill="#2f6bff" font-weight="700">keys: [0, 2, 3, 2, 0]</text>
+  <text x="200" y="200" font-size="11" text-anchor="middle" fill="#6d7890">实线去程 · 虚线回程</text>
+
+  <!-- 右：安全边界切换 -->
+  <text x="470" y="64" font-size="13" fill="#6d7890">新请求落在插值帧上 → 排队，等到最近的关键帧再切</text>
+  <g>
+    <rect x="470" y="130" width="64" height="52" rx="8" fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.4"/>
+    <rect x="546" y="130" width="64" height="52" rx="8" fill="#fff" stroke="#9fb4e6" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <rect x="622" y="130" width="64" height="52" rx="8" fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.4"/>
+    <rect x="698" y="130" width="64" height="52" rx="8" fill="#fff" stroke="#9fb4e6" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <rect x="774" y="130" width="64" height="52" rx="8" fill="#2f6bff" stroke="#2f6bff" stroke-width="1.4"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#131a2b" font-family="ui-monospace,Menlo,monospace">
+    <text x="502" y="161">k4</text><text x="578" y="161" fill="#6d7890">h4</text>
+    <text x="654" y="161">k5</text><text x="730" y="161" fill="#6d7890">h5</text>
+    <text x="806" y="161" fill="#fff">k6</text>
+  </g>
+  <circle cx="578" cy="112" r="6" fill="#f59e0b"/>
+  <text x="578" y="98" font-size="12" text-anchor="middle" fill="#b45309">请求到达</text>
+  <path d="M592 112 L806 112" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <path d="M806 112 L806 124" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="806" y="98" font-size="12" text-anchor="middle" fill="#b45309">在关键帧切换</text>
+
+  <g font-size="12.5" fill="#3a455c">
+    <text x="470" y="216">· 短语只用关键帧编号描述，运行时展开成逐帧路径</text>
+    <text x="470" y="240">· 相邻两帧索引差永远 ≤ 1（含 16 ↔ 1 环接）</text>
+    <text x="470" y="264">· 任何两条短语拼接、任何时刻切主题，都不会跳帧</text>
+  </g>
+</svg>

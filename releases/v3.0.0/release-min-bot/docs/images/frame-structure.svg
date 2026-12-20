@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="960" height="300" fill="#f6f8fc"/>
+  <text x="32" y="32" font-size="18" font-weight="700" fill="#131a2b">16 帧的帧位结构：8 个关键帧 + 8 张插值帧，首尾相接成环</text>
+
+  <!-- 环接弧线 -->
+  <path d="M910 104 C 946 78, 900 62, 870 62 L 190 62 C 150 62, 128 78, 150 104" fill="none" stroke="#2f6bff" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="530" y="54" font-size="13" text-anchor="middle" fill="#2f6bff">第 16 帧的下一帧是第 1 帧 —— 路径可以无缝环绕</text>
+
+  <!-- 行标签 -->
+  <g font-size="12" fill="#6d7890">
+    <text x="32" y="100">帧号（1-based）</text>
+    <text x="32" y="144">帧类型</text>
+    <text x="32" y="196">关键帧编号</text>
+    <text x="32" y="222">内部索引</text>
+  </g>
+
+  <!-- 关键帧格（偶数位） -->
+  <g fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.4">
+    <rect x="150" y="110" width="40" height="56" rx="7"/>
+    <rect x="246" y="110" width="40" height="56" rx="7"/>
+    <rect x="342" y="110" width="40" height="56" rx="7"/>
+    <rect x="438" y="110" width="40" height="56" rx="7"/>
+    <rect x="534" y="110" width="40" height="56" rx="7"/>
+    <rect x="630" y="110" width="40" height="56" rx="7"/>
+    <rect x="726" y="110" width="40" height="56" rx="7"/>
+    <rect x="822" y="110" width="40" height="56" rx="7"/>
+  </g>
+  <!-- 插值帧格（奇数位） -->
+  <g fill="#ffffff" stroke="#9fb4e6" stroke-width="1.4" stroke-dasharray="4 4">
+    <rect x="198" y="110" width="40" height="56" rx="7"/>
+    <rect x="294" y="110" width="40" height="56" rx="7"/>
+    <rect x="390" y="110" width="40" height="56" rx="7"/>
+    <rect x="486" y="110" width="40" height="56" rx="7"/>
+    <rect x="582" y="110" width="40" height="56" rx="7"/>
+    <rect x="678" y="110" width="40" height="56" rx="7"/>
+    <rect x="774" y="110" width="40" height="56" rx="7"/>
+    <rect x="870" y="110" width="40" height="56" rx="7"/>
+  </g>
+
+  <!-- 帧号 -->
+  <g font-size="12" text-anchor="middle" fill="#6d7890">
+    <text x="170" y="100">1</text><text x="218" y="100">2</text><text x="266" y="100">3</text><text x="314" y="100">4</text>
+    <text x="362" y="100">5</text><text x="410" y="100">6</text><text x="458" y="100">7</text><text x="506" y="100">8</text>
+    <text x="554" y="100">9</text><text x="602" y="100">10</text><text x="650" y="100">11</text><text x="698" y="100">12</text>
+    <text x="746" y="100">13</text><text x="794" y="100">14</text><text x="842" y="100">15</text><text x="890" y="100">16</text>
+  </g>
+
+  <!-- 帧类型 -->
+  <g font-size="13" text-anchor="middle" fill="#131a2b" font-family="ui-monospace,Menlo,monospace">
+    <text x="170" y="144">k1</text><text x="218" y="144" fill="#6d7890">h1</text>
+    <text x="266" y="144">k2</text><text x="314" y="144" fill="#6d7890">h2</text>
+    <text x="362" y="144">k3</text><text x="410" y="144" fill="#6d7890">h3</text>
+    <text x="458" y="144">k4</text><text x="506" y="144" fill="#6d7890">h4</text>
+    <text x="554" y="144">k5</text><text x="602" y="144" fill="#6d7890">h5</text>
+    <text x="650" y="144">k6</text><text x="698" y="144" fill="#6d7890">h6</text>
+    <text x="746" y="144">k7</text><text x="794" y="144" fill="#6d7890">h7</text>
+    <text x="842" y="144">k8</text><text x="890" y="144" fill="#6d7890">h8</text>
+  </g>
+
+  <!-- 逻辑关键帧编号 -->
+  <g font-size="13" text-anchor="middle" fill="#2f6bff" font-family="ui-monospace,Menlo,monospace">
+    <text x="170" y="196">0</text><text x="266" y="196">1</text><text x="362" y="196">2</text><text x="458" y="196">3</text>
+    <text x="554" y="196">4</text><text x="650" y="196">5</text><text x="746" y="196">6</text><text x="842" y="196">7</text>
+  </g>
+
+  <!-- 内部索引 -->
+  <g font-size="12" text-anchor="middle" fill="#6d7890" font-family="ui-monospace,Menlo,monospace">
+    <text x="170" y="222">0</text><text x="218" y="222">1</text><text x="266" y="222">2</text><text x="314" y="222">3</text>
+    <text x="362" y="222">4</text><text x="410" y="222">5</text><text x="458" y="222">6</text><text x="506" y="222">7</text>
+    <text x="554" y="222">8</text><text x="602" y="222">9</text><text x="650" y="222">10</text><text x="698" y="222">11</text>
+    <text x="746" y="222">12</text><text x="794" y="222">13</text><text x="842" y="222">14</text><text x="890" y="222">15</text>
+  </g>
+
+  <!-- 图例 -->
+  <g font-size="12" fill="#3a455c">
+    <rect x="150" y="252" width="16" height="12" rx="3" fill="#cfe0ff" stroke="#2f6bff" stroke-width="1.2"/>
+    <text x="174" y="263">关键帧（原始动作，8 张）</text>
+    <rect x="360" y="252" width="16" height="12" rx="3" fill="#fff" stroke="#9fb4e6" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="384" y="263">插值帧（过渡，8 张）</text>
+    <text x="560" y="263" fill="#6d7890">短语只用「关键帧编号 0..7」描述，运行时展开成逐帧路径</text>
+  </g>
+</svg>

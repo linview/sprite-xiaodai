@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>magic-xiaodai · Reaction Bot 演示</title>
+<meta name="description" content="Reaction Bot 演示页：情绪主题、活跃度、速度、随机种子、顿挫感、动作短语与问答窗口模拟的全部可视化入口。">
+<style>
+/* SPA 外壳样式：导航、视图切换、通用按钮。首页与 Bot 演示页的样式分别作用域化到 #view-home / #view-bot。 */
+:root{
+  --bg:#f6f8fc; --panel:#fff; --ink:#131a2b; --ink2:#3a455c; --muted:#6d7890; --line:#e4e9f3;
+  --accent:#2f6bff; --accent-soft:#eaf0ff; --micro:#0ea5e9; --confirm:#f59e0b;
+  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:24px;
+  padding:12px 28px;background:rgba(246,248,252,.86);backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;text-decoration:none;letter-spacing:.2px}
+.brand-mark{width:22px;height:22px;border-radius:7px;
+  background:linear-gradient(135deg,#2f6bff 0%,#7aa2ff 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.nav-links{display:flex;gap:20px;margin-left:auto;font-size:13.5px}
+.nav-links a{color:var(--ink2);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent;transition:.15s}
+.nav-links a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-cta{font-size:13px;font-weight:600;text-decoration:none;color:#fff;background:var(--accent);
+  padding:8px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(47,107,255,.28);transition:.15s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(47,107,255,.34)}
+.nav-cta.on{background:#131a2b;box-shadow:none}
+
+.view[hidden]{display:none}
+@media(max-width:860px){
+  .nav{padding:10px 16px;gap:12px}
+  .nav-links{display:none}
+}
+
+</style>
+<style>
+#view-bot{--bg:#f5f7fb;--card:#fff;--ink:#1b2333;--muted:#6b7688;--line:#e2e7f0;--accent:#2f6bff;--soft:#eaf0ff;--good:#047857;--radius:12px}#view-bot *{box-sizing:border-box}#view-bot{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}#view-bot header{padding:22px 32px;background:var(--card);border-bottom:1px solid var(--line)}#view-bot h1{margin:0 0 5px;font-size:21px}#view-bot .sub{color:var(--muted);font-size:13px}#view-bot .links{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}#view-bot .links a{color:var(--accent);font-size:12px;text-decoration:none}#view-bot .wrap{max-width:1360px;margin:0 auto;padding:20px 32px 60px}#view-bot .grid{display:grid;grid-template-columns:minmax(360px,1fr) minmax(360px,1fr);gap:18px;align-items:start}#view-bot .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}#view-bot .card h2{margin:0 0 12px;font-size:14px}#view-bot .toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}#view-bot .group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#view-bot label{font-size:12px;color:var(--muted);white-space:nowrap}#view-bot .pill,#view-bot .btn,#view-bot .seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}#view-bot .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}#view-bot .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}#view-bot .seg{display:flex;gap:5px}#view-bot input[type=range]{width:120px;accent-color:var(--accent)}#view-bot input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px inherit;min-width:0}#view-bot .val{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink);min-width:34px}#view-bot .stage-box{display:flex;justify-content:center;align-items:center;background:#eaf1fb;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;padding:10px;min-height:390px}#view-bot .stage-box.dark{background:#1c2333;border-color:#39415a}#view-bot #stage{width:320px;height:364px}#view-bot .caption{margin-top:12px;text-align:center}#view-bot .cap-main{font-size:17px;font-weight:650}#view-bot .cap-sub{font-size:12px;color:var(--muted);margin-top:2px}#view-bot .bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:10px 0 12px}#view-bot .bar>i{display:block;height:100%;background:var(--accent)}#view-bot .film{display:flex;gap:5px;overflow-x:auto;padding:8px 2px;border-top:1px dashed var(--line)}#view-bot .film figure{flex:none;margin:0;text-align:center;font-size:10px;color:var(--muted)}#view-bot .film img,#view-bot .film .cell{width:52px;height:59px;object-fit:cover;border:2px solid transparent;border-radius:6px;background-color:#eef2f8;display:block;box-sizing:border-box}#view-bot .film .cell{background-repeat:no-repeat}#view-bot .film figure.on img,#view-bot .film figure.on .cell{border-color:var(--accent)}#view-bot .film figure.interp img,#view-bot .film figure.interp .cell{border-style:dashed}#view-bot .film figure.interp.on img,#view-bot .film figure.interp.on .cell{border-style:solid}#view-bot .kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line)}#view-bot .kv b{font-weight:600;text-align:right;font-family:ui-monospace,Menlo,monospace}#view-bot .frames-line{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);word-break:break-all;margin-top:8px}#view-bot .chat{height:410px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafbfe}#view-bot .msg{margin-bottom:10px;display:flex;gap:8px}#view-bot .msg .who{flex:none;width:44px;font-size:11px;color:var(--muted);padding-top:4px}#view-bot .msg .bubble{max-width:82%;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px}#view-bot .msg.user{justify-content:flex-end}#view-bot .msg.user .bubble{background:var(--soft);border-color:#cbd9ff}#view-bot .msg.bot .bubble{background:#fff}#view-bot .samples{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#view-bot .samples button{font-size:11px;padding:5px 9px}#view-bot .composer{display:flex;gap:8px}#view-bot .composer input{flex:1}#view-bot .cadence-badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:middle}#view-bot .cadence-badge.micro{background:#e0f2fe;color:#0369a1}#view-bot .cadence-badge.confirm{background:#fef3c7;color:#b45309}#view-bot .cadence-badge.normal{display:none}#view-bot .beatmap{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}#view-bot .beat{flex:1;min-width:66px;border:1px solid var(--line);border-radius:8px;padding:6px 4px;font-size:10px;text-align:center;color:var(--muted);background:#fff}#view-bot .beat.micro{border-color:#7dd3fc;background:#f0f9ff;color:#0369a1}#view-bot .beat.confirm{border-color:#fcd34d;background:#fffbeb;color:#b45309}#view-bot .beat b{display:block;font-size:11px;color:var(--ink)}#view-bot .beat.on{outline:2px solid var(--accent)}#view-bot .trace{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;max-height:120px;overflow:auto}#view-bot .trace div{font-size:11px;color:var(--muted);padding:2px 0;font-family:ui-monospace,Menlo,monospace}#view-bot .notes{margin-top:18px}#view-bot .notes ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:13px}#view-bot .notes code,#view-bot .code{font-family:ui-monospace,Menlo,monospace;background:#f2f5fb;border-radius:5px;padding:1px 5px;font-size:12px}#view-bot pre{background:#172033;color:#e6edf8;padding:14px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.55}@media(max-width:1000px){#view-bot .grid{grid-template-columns:1fr}#view-bot .wrap{padding:16px}#view-bot header{padding:16px}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><span class="brand-mark"></span>magic-xiaodai</a>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="index.html#emotions">情绪图鉴</a>
+    <a href="index.html#quickstart">快速开始</a>
+    <a href="docs/使用文档.md">使用文档</a>
+    <a href="docs/开发文档.md">开发文档</a>
+  </div>
+  <a class="nav-cta on" href="preview-reaction-bot.html">Reaction Bot 演示</a>
+</nav>
+
+<section id="view-bot" class="view">
+  <header>
+    <h1>Reaction Bot · 情绪主题切换</h1>
+    <div class="sub">同一角色 / 6 主题 {theme}_32.gif（320×364 · 5 秒循环直挂）；消息情绪识别 → 预载完成后原子切换，零闪白。v2 帧驱动 API（动作短语 / 顿挫 / 活跃度 / seed）在 v3 守成档不存在，接口协议见设计文档 §4。</div>
+    <div class="links">
+      <a href="index.html">← 返回首页</a>
+      <a href="docs/使用文档.md">使用文档 →</a>
+      <a href="docs/开发文档.md">开发文档 →</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h2>主动画舞台</h2>
+        <div class="toolbar">
+          <div class="group"><label>情绪主题</label><span id="themePills"></span></div>
+        </div>
+        <div class="toolbar">
+          <div class="group"><button class="btn" id="warmup">预载全部 6 主题</button></div>
+          <div class="group"><button class="btn" id="bgToggle">深/浅背景（验 GIF 硬边）</button></div>
+        </div>
+
+        <div class="stage-box" id="stageBox"><div id="stage"></div></div>
+        <div class="caption">
+          <div class="cap-main"><span id="cap">—</span></div>
+          <div class="cap-sub" id="sub">—</div>
+        </div>
+
+        <div class="kv"><span>当前情绪</span><b id="state">—</b></div>
+        <div class="kv"><span>识别方式</span><b>内置中英文词表（可插拔 classifier）</b></div>
+      </div>
+
+      <div class="card">
+        <h2>前端问答窗口模拟</h2>
+        <div class="chat" id="chat"></div>
+        <div class="samples" id="samples"></div>
+        <div class="composer">
+          <input type="text" id="input" placeholder="输入一句话，观察角色的 reaction…">
+          <button class="btn primary" id="send">发送</button>
+        </div>
+        <div class="trace" id="trace"></div>
+      </div>
+    </div>
+
+    <div class="card notes">
+      <h2>机制说明</h2>
+      <ol>
+        <li><b>GIF 直挂自播：</b>每个情绪主题是一张 32 帧 GIF（<code>{basePath}{theme}_32.gif</code>），由 <code>&lt;img&gt;</code> 直接播放，内容真实感完整保留，5 秒循环。</li>
+        <li><b>预载零闪白：</b>主题切换前先预载目标 GIF，decode 完成后才原子替换 <code>src</code>——暖机后切换无任何白屏/空帧。</li>
+        <li><b>排队后写覆盖：</b>预载进行中收到新的切换请求时，旧目标直接作废、只生效最新一条——连续快速操作不会闪现中间主题。</li>
+        <li><b>中英文情绪识别：</b>内置规则词表（round-2 全主题增强版，评分 = 匹配词长 + 位次权重），可用 <code>options.classifier</code> / <code>persona.classifier</code> 整体替换为自己的模型。</li>
+      </ol>
+      <pre>// 前端集成最小示例（v3 守成档）
+&lt;script src="xiaodai.js"&gt;&lt;/script&gt;
+&lt;div id="avatar"&gt;&lt;/div&gt;
+&lt;script&gt;
+  const bot = new XiaodaiReactionBot(document.getElementById('avatar'), {
+    basePath: 'gif/',          // 素材目录（{basePath}{theme}_32.gif 约定寻址）
+    theme: 'answering'         // 初始情绪
+  });
+
+  bot.preloader.warmup();                        // 可选暖机：后续切换零等待
+  bot.reactToMessage('这是什么意思？');           // 识别情绪 → 预载完成原子切主题
+  bot.request({ emotion: 'working' });           // 业务事件直接切主题
+&lt;/script&gt;</pre>
+    </div>
+  </div>
+</section>
+
+
+<script src="xiaodai.js"></script>
+<script>
+/* Reaction Bot 演示页逻辑（v3 守成 GIF 档）
+ * 消息输入 → 识别切主题 / 主题按钮 → request / 暖机按钮 → 预载零闪白 / 事件 trace。
+ * 暴露 window.__botView，供 SPA 路由按需初始化；独立页面直接调用 init()。
+ * （v2 帧驱动控件——film/beatmap/cadence/liveliness/speed/seed/layer/playPhrase——已随守成形态移除。） */
+window.__botView = (function () {
+  'use strict';
+  var api = { ready: false, bot: null };
+  var bot = null;
+  var LABELS = {
+    waiting: '等待中', working: '工作中', answering: '问答中',
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+  };
+
+  api.init = function (opts) {
+    if (api.ready) {
+      if (opts && opts.emotion) api.setEmotion(opts.emotion);
+      return api;
+    }
+    var Bot = window.XiaodaiReactionBot;
+    var $ = function (id) { return document.getElementById(id); };
+
+    bot = new Bot($('stage'), {
+      basePath: 'gif/',
+      theme: (opts && opts.emotion) || 'answering'
+    });
+    api.bot = bot;
+    var traceCount = 0;
+
+    function themeName(id) { return LABELS[id] || id; }
+
+    function buildThemePills() {
+      $('themePills').innerHTML = '';
+      Bot.THEMES.forEach(function (id) {
+        var b = document.createElement('button');
+        b.className = 'pill' + (bot.emotion === id ? ' on' : '');
+        b.textContent = themeName(id);
+        b.onclick = function () { bot.request({ emotion: id }); };
+        $('themePills').appendChild(b);
+      });
+    }
+
+    function pushTrace(html) {
+      var d = document.createElement('div');
+      d.innerHTML = '[' + (++traceCount) + '] ' + html;
+      $('trace').insertBefore(d, $('trace').firstChild);
+      while ($('trace').children.length > 14) $('trace').removeChild($('trace').lastChild);
+    }
+
+    function appendMsg(who, text) {
+      var row = document.createElement('div');
+      row.className = 'msg ' + who;
+      var w = document.createElement('div');
+      w.className = 'who';
+      w.textContent = who === 'user' ? '用户' : '小戴';
+      var b = document.createElement('div');
+      b.className = 'bubble';
+      b.textContent = text;
+      row.appendChild(w);
+      row.appendChild(b);
+      $('chat').appendChild(row);
+      $('chat').scrollTop = $('chat').scrollHeight;
+    }
+
+    bot.on('emotion', function (e) {
+      buildThemePills();
+      $('cap').textContent = themeName(e.emotion);
+      $('sub').textContent = e.theme + ' · 32 帧 GIF · 5s 循环直挂';
+      $('state').textContent = themeName(bot.getState().emotion) +
+        (bot.getState().pending ? '（预载中…）' : '');
+      pushTrace('切换情绪 → <b>' + themeName(e.emotion) + '</b>');
+    });
+
+    bot.on('reaction', function (e) {
+      if (e.text) {
+        pushTrace('消息命中「' + (e.matched || '默认') + '」→ <b>' + themeName(e.emotion) + '</b>');
+      }
+    });
+
+    bot.on('error', function (e) {
+      pushTrace('素材错误：' + e.message);
+    });
+
+    $('warmup').onclick = function () {
+      pushTrace('预载全部 6 主题…');
+      bot.preloader.warmup(function () { pushTrace('全部就绪，后续切换零等待（零闪白）'); });
+    };
+    $('bgToggle').onclick = function () {
+      $('stageBox').classList.toggle('dark');
+    };
+
+    function send() {
+      var text = $('input').value.trim();
+      if (!text) return;
+      appendMsg('user', text);
+      $('input').value = '';
+      var r = bot.reactToMessage(text);
+      appendMsg('bot', '收到。我切到「' + themeName(r.emotion) + '」' + (r.matched ? '（命中 ' + r.matched + '）' : '') + '。');
+    }
+    $('send').onclick = send;
+    $('input').onkeydown = function (e) { if (e.key === 'Enter') send(); };
+
+    var SAMPLES = [
+      '这是什么意思？', '抱歉，我刚才答错了', '太崩溃了，快点！',
+      '帮我写一个文件', '你好，请介绍一下', '等一下，先这样'
+    ];
+    SAMPLES.forEach(function (text) {
+      var b = document.createElement('button');
+      b.className = 'pill';
+      b.textContent = text;
+      b.onclick = function () { $('input').value = text; send(); };
+      $('samples').appendChild(b);
+    });
+
+    buildThemePills();
+    $('cap').textContent = themeName(bot.emotion);
+    $('sub').textContent = bot.emotion + ' · 32 帧 GIF · 5s 循环直挂';
+    $('state').textContent = themeName(bot.emotion);
+    appendMsg('bot', '你好，我是小戴。发一句话试试看，我会根据语气切换情绪主题；也可以先点「预载全部 6 主题」再切换，观察零闪白。');
+
+    api.ready = true;
+    return api;
+  };
+
+  api.setEmotion = function (id) { if (api.ready && bot) bot.request({ emotion: id }); };
+  /* GIF 由浏览器自播，无帧驱动定时器——SPA 路由的暂停/恢复为空操作 */
+  api.pause = function () {};
+  api.resume = function () {};
+
+  return api;
+})();
+
+</script>
+<script>
+  window.__botView.init();
+</script>
+</body>
+</html>
