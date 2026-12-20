@@ -2,19 +2,19 @@
 id: "EPIC-1"
 title: "v0.3.0 守成 GIF 交付（issue #4 闭环）"
 description: "终裁守成方案落地：GIF 按主题播放 + 响应层正式化 + 发布档与演示页，v0.3.0 交付 3.0.0"
-status: "TODO"
+status: "COMPLETED"
 priority: "P1"
 layer: "CROSS_LAYER"
 owner: "linview"
 start_date: "2026-12-20"
 target_date: "2026-12-22"
-completed_date: ""
+completed_date: "2026-12-20"
 stories:
   - "STORY-1-01"
   - "STORY-1-02"
 dependencies: []
 tags: ["v0.3.0", "gif-delivery", "issue-4"]
-version: "1.0"
+version: "1.1"
 created_at: "2026-12-20"
 updated_at: "2026-12-20"
 ---
@@ -38,7 +38,7 @@ updated_at: "2026-12-20"
 ## Story 列表
 
 - [x] STORY-1-01: 素材与运行时正式化（GIF 落包 + 守成运行时进 src/ + 词表 + verify 适配）
-- [ ] STORY-1-02: 发布档与演示页（release 适配 + 主仓 demo 切换 + 版本历史）
+- [x] STORY-1-02: 发布档与演示页（release 适配 + 主仓 demo 切换 + 版本历史）
 
 ### 精简映射（design v3.0 §8 原五 Story → 本 Epic 两 Story）
 
@@ -64,12 +64,12 @@ gantt
 
 ## 验收标准（Epic 级）
 
-- [ ] 两 Story 全部 COMPLETED（AC 100% 签字 + 验证证据入库）
-- [ ] `node tools/build.mjs && node tests/verify.mjs` 全绿（适配后断言）
-- [ ] `python3 tools/release.py --zip` 自检全过（pyenv 3.11.13 环境）
-- [ ] 浏览器实测三入口：消息驱动 / 主题按钮 / 无 JS 直挂
-- [ ] README 版本历史记 v0.3.0，issue #4 评论闭环
-- [ ] POC 临时产物清理完成（2026-12-20 裁决：证据基线实施期保留，正式实现合入后按 POC README §八 清单清理、保留基线入库）
+- [x] 两 Story 全部 COMPLETED（AC 100% 签字 + 验证证据入库）
+- [x] `node tools/build.mjs && node tests/verify.mjs` 全绿（适配后断言，42 项；QA 两轮独立复跑全绿）
+- [x] `python3 tools/release.py --zip` 自检全过（pyenv 3.11.13 环境，三档自检）
+- [x] 浏览器实测三入口：消息驱动 / 主题按钮 / 无 JS 直挂（headless Chromium E2E 18/18；QA 22 项复现）
+- [x] README 版本历史记 v0.3.0，issue #4 评论闭环（Release v3.0.0 Latest @ main `6340a15`，issue #4 评论闭环后 CLOSED）
+- [x] POC 临时产物清理完成（六项 `git rm`；字节基线升级 `POC_BASELINE_SHA256` 指纹常量门禁不降级；保留基线在库）
 
 ## 风险与缓解
 
