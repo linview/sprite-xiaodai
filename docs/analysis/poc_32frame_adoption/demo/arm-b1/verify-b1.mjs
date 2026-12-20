@@ -216,7 +216,7 @@ function check(id, name, ok, detail) {
   const first = reactions[0];
   const emoConfused = r5.events.some(e => e.type === 'emotion' && e.theme === 'confused');
   check('f', `reactToMessage('这是什么意思？') → confused`,
-    !!first && first.emotion === 'confused' && first.matched === '？' && emoConfused,
+    !!first && first.emotion === 'confused' && first.matched === '什么意思' && emoConfused,
     `reaction {emotion:${first && first.emotion}, matched:'${first && first.matched}'}，confused 切换=${emoConfused}`);
 }
 
