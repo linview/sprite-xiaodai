@@ -1,6 +1,9 @@
 # 当前构建输出（由 tools/release.py 生成，可随时重建，不入库）
 dist/
 
+# CI Pages 演示包（deploy-pages.yml 组装，actions/upload-pages-artifact 消费后即弃）
+site/
+
 # 已归档的发布包：releases/ 要入库，随版本一起留档
 *.zip
 !releases/**/*.zip
