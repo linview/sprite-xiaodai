@@ -3,11 +3,11 @@ id: "STORY-1-02"
 epic_id: "EPIC-1"
 title: "发布档与演示页（release 适配 + 主仓 demo 切换 + 版本历史）"
 description: "tools/release.py 适配 GIF 档三档组装 + 主仓 index/preview 页切守成形态 + README 版本历史记 v0.3.0，issue #4 闭环"
-status: "TODO"
+status: "IN_REVIEW"
 priority: "P1"
 story_points: 2
 assignee: "linview"
-start_date: "2026-12-21"
+start_date: "2026-12-20"
 target_date: "2026-12-22"
 completed_date: ""
 verified_by: ""
@@ -16,7 +16,7 @@ verification_evidence: []
 dependencies:
   - "STORY-1-01"
 tags: ["v0.3.0", "release", "demo"]
-version: "1.0"
+version: "1.2"
 created_at: "2026-12-20"
 updated_at: "2026-12-20"
 ---
@@ -41,33 +41,49 @@ updated_at: "2026-12-20"
 
 ### 功能标准
 
-- [ ] `python3 tools/release.py --zip` 预检/组装/自检全过，产出三档 + RELEASE.json
-- [ ] 主仓两演示页守成形态可用（消息驱动 + 主题按钮 + 事件 log）
-- [ ] README 版本历史含 v0.3.0 行；使用文档接入示例 = design §4.7
-- [ ] GitHub Release v3.0.0 发布，issue #4 评论闭环
-- [ ] POC 临时产物清理完成（保留基线仍在库，POC README §八 处置约定同步收口）
+- [x] `python3 tools/release.py --zip` 预检/组装/自检全过，产出三档 + RELEASE.json
+- [x] 主仓两演示页守成形态可用（消息驱动 + 主题按钮 + 事件 log）
+- [x] README 版本历史含 v0.3.0 行；使用文档接入示例 = design §4.7
+- [ ] GitHub Release v3.0.0 发布，issue #4 评论闭环（→ Phase 6：PR merge 后打 tag 出 Release，见下方收口跟踪）
+- [x] POC 临时产物清理完成（保留基线仍在库，POC README §八 处置约定同步收口）
 
 ### 测试标准（按实现阶段）
 
-- [ ] **[E2E]** 浏览器实测三入口：消息驱动（reactToMessage）/ 主题按钮（request）/ 无 JS 直挂（纯 img）全可用、切换零闪白（暖机后）
-- [ ] **[UAT]** 发布档下载解包后按使用文档三步接入可运行（sha256 与 dist 一致）
+- [x] **[E2E]** 浏览器实测三入口：消息驱动（reactToMessage）/ 主题按钮（request）/ 无 JS 直挂（纯 img）全可用、切换零闪白（暖机后）——headless Chromium 探针 18/18 ALL PASS（2026-12-20，含契约四键 / 排队后写 / 预载协议 / v2 Planner 负向断言）
+- [x] **[UAT]** 发布档解包后按使用文档三步接入可运行——`dist/release-min-bot/` 档内探针 3/3（构造落位 / 消息驱动 confused / 暖机零闪白）；GitHub Release 资产 sha256 对照在 Release 发布后由 QA 复核
 
 ## 实施计划
 
 ### Phase 1: 发布管线适配
 
 **任务**：
-- [ ] release.py GIF 档适配 + 自检项
-- [ ] 版本号（build.mjs / manifest / README）三处一致核对
+- [x] release.py GIF 档适配 + 自检项（三档重定义：full = GIF+页面+全部文档 / min = JS+gif 纯运行时 / bot = min+演示页+文档正文；FORBIDDEN 换轨 sheets 不进包；自检 GIF 逐主题 sha256 + Node 冒烟 v3 断言）
+- [x] 版本号（build.mjs / manifest / README）三处一致核对（均 3.0.0）
+- [x] pack_min.py v3 重写（GIF 直拷无转码、min 档轻量 README、bot 档 copy_docs；废弃 --bot-only/--quality）
 
 ### Phase 2: 演示页与闭环
 
 **任务**：
-- [ ] 主仓 demo 页切换 + 浏览器实测
-- [ ] README/使用文档/Release/issue #4 闭环
-- [ ] POC 临时产物清理 + POC README §八 收口
+- [x] 主仓 demo 页切换 + 浏览器实测（E2E 18/18）
+- [x] README/使用文档/发布SOP/releases 归档 v3 全量换轨（badge、获取表格、API 速览、版本历史 v3.0.0 行）
+- [ ] GitHub Release v3.0.0 + issue #4 闭环（Phase 6：merge 后执行）
+- [x] POC 临时产物清理 + POC README §八 收口（git rm 六项：arm-fallback / assets/gif / arm-c / manifest_v3_fragment.json / stable_frames.json / import_v3_assets.py；字节基线升级为 verify_assets.py `POC_BASELINE_SHA256` 指纹常量，门禁不降级）
 
 **预期产出**：v3.0.0 发布档 zip + 线上演示页 + issue #4 closed
+
+## 实施验证记录（2026-12-20）
+
+| 验证项 | 结果 | 证据 |
+|---|---|---|
+| 预检（发布门禁） | verify.mjs **42/42** + verify_assets.py **8/8** ALL PASS | release.py `[1/5]` 阶段输出；指纹门禁 `POC_BASELINE_SHA256` 生效 |
+| 发布全链 | `python3 tools/release.py --zip` 三档自检全过（边界干净 / 6 主题 / GIF 字节一致 / Node 冒烟） | full 79 文件 33.15 MB · min 9 文件 4.51 MB · bot 20 文件 4.67 MB + RELEASE.json + 三 zip |
+| **[E2E]** 三入口 | headless Chromium 探针 **18/18** ALL PASS | 消息驱动 reactToMessage（→ confused，四键契约 from）· request 切主题 · 纯 img 直挂 · 暖机后原子切换零闪白 · 空首屏 src 不发请求 · v2 Planner 负向断言 |
+| **[UAT]** 发布档接入 | bot 档档内探针 **3/3** ALL PASS | `dist/release-min-bot/` 解包即跑：使用文档三步接入 + 消息驱动 + 暖机零闪白 |
+| POC 清理回归 | 清理后全链复跑全绿 | git rm 六项（11 文件）；保留基线（POC 两 README / arm-b1 / assets/sheets WebP）在库 |
+| 版本号三处一致 | build.mjs `VERSION` / manifest `version` / README badge 均 **3.0.0** | 1-01 已验；README 换轨后复核 |
+| 归档 | `releases/v3.0.0/`（min + bot 解包 + 两 zip，18 MB）+ releases/README v3 换轨 | v2.0.1 先例同构 |
+
+**遗留到 Phase 6（PR merge 后执行）**：GitHub Release v3.0.0（tag 指向 main 合并 commit，gh release create --latest + zip 资产 + sha256 校验和）→ issue #4 闭环评论（release 链接）→ issue-20261220-001 转 CLOSED → Epic AC 全勾收口。
 
 ## 依赖关系
 
@@ -84,7 +100,7 @@ updated_at: "2026-12-20"
 ## 参考资料
 
 - [设计文档 §4.7 使用方式](../../design/system_architecture_v3.0.md) · [§5 素材方案](../../design/system_architecture_v3.0.md)
-- [发布 SOP](../../发布SOP.md) · [POC arm-fallback 演示页](../../analysis/poc_32frame_adoption/demo/arm-fallback/index.html)
+- [发布 SOP](../../发布SOP.md) · POC arm-fallback 演示页（已随 POC 清理退役，git 历史可溯；同框架演示见主仓 `index.html` / `preview-reaction-bot.html`）
 - [Epic-1](../prd/epic-1-v030-gif-delivery.md) · [STORY-1-01](./story-1-01-assets-runtime-formalize.md)
 
 ---

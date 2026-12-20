@@ -101,3 +101,9 @@ proposal：[research_32frame_adoption_v2.md](../research_32frame_adoption_v2.md)
 - **保留基线**：本 README 与 `demo/README.md`（结论报告与盲评裁决记录）、`demo/arm-b1/`（终裁归因实物对照，后续重启研究起点）、`assets/sheets/` WebP（终裁明确「素材保留」）
 
 清理边界以实施时验收者最终拍板为准；执行后本节同步收口记录。
+
+**执行收口（2026-12-20，STORY-1-02 任务 5）**：STORY-1-01 运行时正式化合入后，按裁决清单执行 `git rm`——
+
+- **已清理**：`demo/arm-fallback/`（蓝本已移植 src/ 并经 verify 42 项 + E2E 18 项验证）、`demo/assets/gif/`（6 张冗余副本；字节基线升级为 `tests/verify_assets.py` `POC_BASELINE_SHA256` 内联指纹常量，门禁不降级）、`demo/arm-c/`、`manifest_v3_fragment.json`、`stable_frames.json`、`tools/import_v3_assets.py`（全部 git 历史可溯）
+- **保留在库**：本 README 与 `demo/README.md`（已同步收口处置状态）、`demo/arm-b1/`、`assets/sheets/` WebP（`manifest.json` `webp_archive` 引用闭环依赖它）
+- 清理后回归：`verify.mjs` 42/42 + `verify_assets.py` 8/8 + `release.py --zip` 三档自检全过
