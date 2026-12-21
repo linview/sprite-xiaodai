@@ -3,12 +3,15 @@ id: "STORY-2-01"
 epic_id: "EPIC-2"
 title: "v5 素材落包与门禁适配（4 idle GIF + manifest 10 主题 + verify_assets 参数化）"
 description: "idle 系列 GIF 落工程 gif/ + manifest 6→10 主题（idle-blank 16 帧例外声明）+ 素材门禁按主题参数化并增补 4 条指纹基线"
-status: "TESTING"
+status: "COMPLETED"
 priority: "P1"
 story_points: 2
 assignee: "linview"
 start_date: "2026-12-21"
 target_date: "2026-12-21"
+completed_date: "2026-12-21"
+verified_by: "release.py 全链复跑门禁（预检 verify_assets 8/8）+ PM 证据核验"
+verification_date: "2026-12-21"
 verification_evidence: ["1de7e9a"]
 dependencies: []
 tags: ["v3.1.0", "assets", "gate"]
@@ -66,3 +69,5 @@ updated_at: "2026-12-21"
 - [x] Phase 3: verify_assets.py 参数化改造 + 指纹增补 + 全项跑通
 
 > 状态说明：UT 门禁全过后转 TESTING，终验挂 STORY-2-02 release 全链（release.py 预检复跑 verify_assets）后收口 COMPLETED。
+>
+> **收口记录（2026-12-21）**：STORY-2-02 发行适配中 `release.py --zip` 预检复跑 verify_assets ALL PASS 8/8，三档自检「GIF 字节一致」逐档复核 10 主题指纹——终验条件满足，转 COMPLETED。
