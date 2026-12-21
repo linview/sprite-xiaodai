@@ -1,13 +1,14 @@
 {
   "name": "magic-xiaodai emotion sprites",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "source": "magic-xiaodai.png",
   "character_lock": "同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像",
-  "delivery": "v3.0.0 守成 GIF 档（design v3.0 §5）：6 主题 {theme}_32.gif 直挂自播 + 响应层工程化（预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器）",
+  "delivery": "v3.1.0 守成 GIF 档（design v3.0 §5 + v3.1 增补）：10 主题（6 情绪 + 4 idle 待机）{theme}_{frames}.gif 直挂自播 + 响应层工程化（预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器）",
   "frame": {
     "width": 320,
     "height": 364,
     "count": 32,
+    "note": "标准档 32 帧 / 5s / 6.4fps；例外 idle-blank 16 帧 / 2s / 8fps（125ms·帧⁻¹，变化少降帧率，帧数以各 theme 声明为准）",
     "layout": "video-sample-32（留档 sheet 为 2 行 × 16 列，5120×728）",
     "unit": "px",
     "format": "GIF（交付档）/ WebP（留档）",
@@ -15,9 +16,9 @@
     "archive_sheet_height": 728
   },
   "usage": {
-    "delivery": "gif/<id>_32.gif：320×364、5 秒循环直挂（<img> 自播），运行时预载完成后原子切换，零闪白",
+    "delivery": "gif/<id>_<frames>.gif：320×364 直挂（<img> 自播），标准档 5 秒循环（idle-blank 2 秒），运行时预载完成后原子切换，零闪白",
     "runtime": "xiaodai.js：浏览器全局直挂 XiaodaiAgent / XiaodaiReactionBot（classifyMessage / THEMES / VERSION 挂构造器静态属性）；Node require 得命名空间 { XiaodaiAgent, XiaodaiReactionBot, classifyMessage, THEMES }",
-    "assets_convention": "素材按 {basePath}{theme}_32.gif 约定寻址，basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径",
+    "assets_convention": "素材按 {basePath}{theme}_{frame_count}.gif 约定寻址（标准档 _32、idle-blank _16），basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径",
     "classifier": "内置中英文规则情绪识别（design v3.0 §3.2 词表定稿），可经 options.classifier / options.persona.classifier 整体替换",
     "archive_note": "v2 8/16 帧 PNG sheet 素材与素材管线已随 2026-12-21 仓库精简移除（含历史重写）；本版 32 帧 WebP 留档（webp_archive 字段）保留库内作校验门禁依赖；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件"
   },
@@ -87,6 +88,46 @@
       "total_ms": 5000,
       "gif": "gif/overwhelmed_32.gif",
       "webp_archive": "docs/analysis/poc_32frame_adoption/assets/sheets/overwhelmed_32_stable.webp"
+    },
+    {
+      "id": "idle",
+      "label": "待机中·俏皮",
+      "en": "Idle (Playful)",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/idle_32.gif"
+    },
+    {
+      "id": "idle-sleepy",
+      "label": "待机中·困倦",
+      "en": "Idle (Sleepy)",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/idle-sleepy_32.gif"
+    },
+    {
+      "id": "idle-curious",
+      "label": "待机中·好奇",
+      "en": "Idle (Curious)",
+      "frame_count": 32,
+      "fps": 6.4,
+      "loop": true,
+      "total_ms": 5000,
+      "gif": "gif/idle-curious_32.gif"
+    },
+    {
+      "id": "idle-blank",
+      "label": "待机中·发呆",
+      "en": "Idle (Blank)",
+      "frame_count": 16,
+      "fps": 8,
+      "loop": true,
+      "total_ms": 2000,
+      "gif": "gif/idle-blank_16.gif"
     }
   ]
 }
