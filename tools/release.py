@@ -4,7 +4,7 @@
 工程仓（仓库根）保持完整：原始素材、插值管线、单帧图、源码、校验脚本一个都不删。
 交付瘦身只发生在本脚本产出的 dist/ 里，dist/ 可以随时删掉重新生成。
 
-v3.0.0 守成 GIF 档：运行时素材 = gif/{theme}_32.gif 直挂（6 张，无 sheet 转码），
+v3.1.0 守成 GIF 档：运行时素材 = gif/{theme}_{frames}.gif 直挂（10 张：6 情绪 + 4 idle 待机，idle-blank 16 帧例外档），
 WebP/PNG 留档与插值管线均为工程资产不随交付。
 
 用法：
@@ -190,9 +190,9 @@ def self_check(name, path, need_demo):
         problems.append('Node 冒烟失败: ' + p.stderr.strip()[:200])
     else:
         info = json.loads(p.stdout.strip())
-        if info['version'] != '3.0.0' or info['botVersion'] != '3.0.0':
+        if info['version'] != '3.1.0' or info['botVersion'] != '3.1.0':
             problems.append('版本异常: ' + str(info['version']) + '/' + str(info['botVersion']))
-        if info['themes'] != 6:
+        if info['themes'] != 10:
             problems.append('主题数异常: ' + str(info['themes']))
         if info['planner'] != 'undefined':
             problems.append('v2 帧驱动 Planner 应不存在: ' + str(info['planner']))

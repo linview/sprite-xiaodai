@@ -1,5 +1,6 @@
-/* magic-xiaodai 情绪 sprite 播放组件（v3.0.0 守成 GIF 档）
- * 素材按约定寻址：{basePath}{theme}_32.gif（320×364，5 秒循环自播）。
+/* magic-xiaodai 情绪 sprite 播放组件（v3.1.0 守成 GIF 档）
+ * 素材按约定寻址：{basePath}{theme}_{frames}.gif（320×364；标准档 _32 / 5 秒循环，
+ * 例外 idle-blank _16 / 2 秒——v3.1 增补 idle 待机系列，manifest 声明为准）。
  * GIF 由 <img> 直挂播放，无帧驱动逻辑；预载缓存 + 原子换 src 保证切换零闪白。
  * v2 帧驱动 API（show/goto/next/setSpeed/setLayer/setPlayback…）在 v3 不存在
  * （守成交付面，见 docs/design/system_architecture_v3.0.md §4/§5）。
@@ -11,11 +12,15 @@
 (function (global) {
   'use strict';
 
-  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed',
+    'idle', 'idle-sleepy', 'idle-curious', 'idle-blank'];
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机中·俏皮', 'idle-sleepy': '待机中·困倦', 'idle-curious': '待机中·好奇', 'idle-blank': '待机中·发呆'
   };
+  /* 帧数档例外表（v3.1）：未列出主题 = 标准档 32 帧；idle-blank 16 帧 / 2s / 8fps */
+  var FRAMES = { 'idle-blank': 16 };
   var FRAME_W = 320;
   var FRAME_H = 364;
 
@@ -32,7 +37,7 @@
     this.loading = {};
   }
   Preloader.prototype.path = function (theme) {
-    return this.basePath + theme + '_32.gif';
+    return this.basePath + theme + '_' + (FRAMES[theme] || 32) + '.gif';
   };
   Preloader.prototype.ready = function (theme, cb) {
     theme = baseOf(theme);
@@ -56,7 +61,7 @@
     img.src = this.path(theme);
   };
   Preloader.prototype.warmup = function (cb) {
-    /* 全主题暖机：6 个 {theme}_32.gif 全部预载完成后回调（可省略 cb） */
+    /* 全主题暖机：10 个 {theme}_{frames}.gif 全部预载完成后回调（可省略 cb） */
     var self = this;
     var left = THEMES.length;
     if (typeof cb !== 'function') cb = function () {};

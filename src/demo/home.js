@@ -1,4 +1,4 @@
-/* 首页逻辑（v3 守成 GIF 档）：Hero 实时 Reaction Bot + 情绪图鉴 6 张 GIF 直挂。
+/* 首页逻辑（v3 守成 GIF 档）：Hero 实时 Reaction Bot + 情绪图鉴 10 张 GIF 直挂。
  * 暴露 window.__homeView，供 SPA 路由按需初始化。
  * （v2 帧驱动逻辑——PHRASES / CADENCE / 16 帧循环精灵 / pause·play——已随守成形态移除；
  *   GIF 由浏览器自播，无帧驱动定时器。） */
@@ -10,8 +10,12 @@ window.__homeView = (function () {
   var $;
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机·俏皮', 'idle-sleepy': '待机·困倦', 'idle-curious': '待机·好奇', 'idle-blank': '待机·发呆'
   };
+  /* 帧数档（与 manifest/Agent FRAMES 一致）：标准档 _32 / 5s；idle-blank 例外 _16 / 2s */
+  function gifName(id) { return id + (id === 'idle-blank' ? '_16.gif' : '_32.gif'); }
+  function gifMeta(id) { return id === 'idle-blank' ? '16 帧 · 2s 循环' : '32 帧 · 5s 循环'; }
 
   function buildHero() {
     var Bot = window.XiaodaiReactionBot;
@@ -46,7 +50,7 @@ window.__homeView = (function () {
     $('heroPreload').textContent = '暖机中…';
     heroBot.preloader.warmup(function () {
       $('heroBadge').className = 'badge normal';
-      $('heroBadge').textContent = '全部 6 主题已预载';
+      $('heroBadge').textContent = '全部 10 主题已预载';
       $('heroPreload').textContent = '全部就绪 · 切换零闪白';
     });
   }
@@ -68,11 +72,11 @@ window.__homeView = (function () {
 
       var head = document.createElement('div');
       head.className = 'emo-head';
-      head.innerHTML = '<h3>' + (LABELS[id] || id) + '</h3><span class="en">' + id + '_32.gif</span>';
+      head.innerHTML = '<h3>' + (LABELS[id] || id) + '</h3><span class="en">' + gifName(id) + '</span>';
 
       var meta = document.createElement('div');
       meta.className = 'emo-meta';
-      meta.innerHTML = '<span>32 帧 · 5s 循环</span><span>GIF 直挂自播</span>';
+      meta.innerHTML = '<span>' + gifMeta(id) + '</span><span>GIF 直挂自播</span>';
 
       var link = document.createElement('a');
       link.className = 'emo-link';

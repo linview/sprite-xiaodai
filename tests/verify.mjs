@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* 运行时逻辑校验（Node，无第三方依赖）：node tests/verify.mjs
- * v3.0.0 守成 GIF 档断言面：bundle 导出、manifest 结构与素材路径、识别词表 45 场景
- * 与守界反例、可插拔识别器、Preloader 预载协议、Bot 构造副作用与方法链、
- * 排队后写覆盖语义、destroy / error 路径。
+ * v3.1.0 守成 GIF 档断言面：bundle 导出、manifest 结构与素材路径、识别词表 57 场景
+ * （45 存量 + 12 idle 待机）与守界反例、可插拔识别器、Preloader 预载协议、Bot 构造副作用
+ * 与方法链、排队后写覆盖语义、destroy / error 路径。
  * （v2 帧驱动断言——46 短语 / CADENCE / RNG / 16 帧位模型 / bot 帧实跑——已随 v3 守成形态移除。）
  * 素材像素级校验见 tests/verify_assets.py。 */
 import { createRequire } from 'node:module';
@@ -44,7 +44,9 @@ const fakeEl = () => {
   return el;
 };
 const mark = () => imageLog.length;
-const imgSince = (m, theme) => imageLog.slice(m).find((i) => i.src.endsWith(theme + '_32.gif'));
+/* 帧数档后缀：标准档 _32、idle-blank _16（与 manifest/FRAMES 声明一致） */
+const gifSuffix = (theme) => (theme === 'idle-blank' ? '_16.gif' : '_32.gif');
+const imgSince = (m, theme) => imageLog.slice(m).find((i) => i.src.endsWith(theme + gifSuffix(theme)));
 
 const api = require(join(ROOT, 'xiaodai.js'));
 const { manifest: M, XiaodaiAgent, XiaodaiReactionBot: Bot, classifyMessage, THEMES } = api;
@@ -52,36 +54,41 @@ const { manifest: M, XiaodaiAgent, XiaodaiReactionBot: Bot, classifyMessage, THE
 section('1. bundle 导出');
 check('导出 manifest / XiaodaiAgent / XiaodaiReactionBot / classifyMessage / THEMES',
   !!M && typeof XiaodaiAgent === 'function' && typeof Bot === 'function' &&
-  typeof classifyMessage === 'function' && Array.isArray(THEMES) && THEMES.length === 6);
-check('版本号 3.0.0（api.version 与 Bot.VERSION 两处一致）',
-  api.version === '3.0.0' && Bot.VERSION === '3.0.0', `${api.version} / ${Bot.VERSION}`);
+  typeof classifyMessage === 'function' && Array.isArray(THEMES) && THEMES.length === 10);
+check('版本号 3.1.0（api.version 与 Bot.VERSION 两处一致）',
+  api.version === '3.1.0' && Bot.VERSION === '3.1.0', `${api.version} / ${Bot.VERSION}`);
 check('构造器静态属性挂载（classifyMessage / THEMES / VERSION）',
-  Bot.classifyMessage === classifyMessage && Bot.THEMES === THEMES && Bot.VERSION === '3.0.0');
+  Bot.classifyMessage === classifyMessage && Bot.THEMES === THEMES && Bot.VERSION === '3.1.0');
 check('v2 帧驱动命名空间 Planner 已移除', api.Planner === undefined);
 
 section('2. manifest 结构与素材路径');
-check('主题数量 = 6（v3 守成 GIF 档）', M.themes.length === 6, String(M.themes.length));
-check('manifest.version = 3.0.0 与 build 对齐', M.version === '3.0.0', M.version);
-const themesOk = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed']
+check('主题数量 = 10（v3.1 守成 GIF 档：6 情绪 + 4 idle 待机）', M.themes.length === 10, String(M.themes.length));
+check('manifest.version = 3.1.0 与 build 对齐', M.version === '3.1.0', M.version);
+const themesOk = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed',
+  'idle', 'idle-sleepy', 'idle-curious', 'idle-blank']
   .every((id) => M.themes.some((t) => t.id === id));
-check('6 个基础主题齐全', themesOk);
+check('10 个主题齐全（6 情绪 + 4 idle）', themesOk);
+/* 帧数档期望表：标准档 32 / 6.4fps / 5s；idle-blank 例外 16 / 8fps / 2s */
+const EXPECTED = { 32: { fps: 6.4, ms: 5000 }, 16: { fps: 8, ms: 2000 } };
 let missing = [];
 let structBad = [];
 for (const t of M.themes) {
   if (!existsSync(join(ROOT, t.gif))) missing.push(`${t.id}:${t.gif}`);
-  if (!existsSync(join(ROOT, t.webp_archive))) missing.push(`${t.id}:${t.webp_archive}`);
-  if (t.frame_count !== 32 || t.fps !== 6.4 || t.total_ms !== 5000 || t.loop !== true) {
+  if (t.webp_archive && !existsSync(join(ROOT, t.webp_archive))) missing.push(`${t.id}:${t.webp_archive}`);
+  const v = EXPECTED[t.frame_count];
+  if (!v || t.fps !== v.fps || t.total_ms !== v.ms || t.loop !== true) {
     structBad.push(`${t.id}:frame_meta`);
   }
-  if (!/^[a-z]+\/[a-z]+_32\.gif$/.test(t.gif)) structBad.push(`${t.id}:gif_naming`);
+  if (!/^[a-z-]+\/[a-z-]+_(32|16)\.gif$/.test(t.gif)) structBad.push(`${t.id}:gif_naming`);
 }
-check('全部 GIF 交付素材与 WebP 留档在库（运行时必需 + 留档登记）', missing.length === 0, missing.slice(0, 3).join(', '));
-check('帧元数据自洽（frame_count=32 / fps=6.4 / total_ms=5000 / loop）且 GIF 命名符合约定',
+check('全部 GIF 交付素材在库；声明 webp_archive 的主题留档在库（idle 无留档不强制）',
+  missing.length === 0, missing.slice(0, 3).join(', '));
+check('帧元数据按档自洽（32→6.4fps/5s、16→8fps/2s / loop）且 GIF 命名符合 {theme}_{frames}.gif 约定',
   structBad.length === 0, structBad.slice(0, 3).join(', '));
-check('manifest.frame 全局段 = 32 帧 320×364',
+check('manifest.frame 全局段 = 标准档 32 帧 320×364',
   M.frame.count === 32 && M.frame.width === 320 && M.frame.height === 364);
 
-section('3. 识别词表：45 场景全命中（design v3.0 §3.2 定稿）');
+section('3. 识别词表：57 场景全命中（design v3.0 §3.2 定稿 + v3.1 idle 待机扩充）');
 const SCENES = [
   /* apologizing ×7 */
   ['抱歉，我刚才答错了', 'apologizing'], ['对不起，是我的失误', 'apologizing'],
@@ -112,15 +119,27 @@ const SCENES = [
   ['稍等，我先这样', 'waiting'], ['等一下，我马上回来', 'waiting'],
   ['今天没事了，就这样吧', 'waiting'], ['先到这，下班休息', 'waiting'],
   ['待机即可', 'waiting'], ['暂停一下手里的活', 'waiting'],
-  ['不用了，就这样了', 'waiting']
+  ['不用了，就这样了', 'waiting'],
+  /* idle-sleepy ×3（v3.1 待机·困倦：打盹/哈欠类温和词；「困了/困死」维持 overwhelmed 契约） */
+  ['打了个哈欠', 'idle-sleepy'], ['有点犯困，想打个盹', 'idle-sleepy'],
+  ['午睡起来还是无精打采', 'idle-sleepy'],
+  /* idle-curious ×3（v3.1 待机·好奇张望） */
+  ['好奇你在看什么', 'idle-curious'], ['瞅瞅你在干嘛', 'idle-curious'],
+  ['探头看看那是什么', 'idle-curious'],
+  /* idle-blank ×3（v3.1 待机·发呆放空） */
+  ['一直发呆', 'idle-blank'], ['走神了，大脑空白', 'idle-blank'],
+  ['让我放空一会儿', 'idle-blank'],
+  /* idle ×3（v3.1 待机·俏皮/无聊；「没事做」词长优先于 waiting「没事」） */
+  ['好无聊啊', 'idle'], ['没事做，打发时间', 'idle'],
+  ['闲得闷得慌，陪我玩', 'idle']
 ];
-check('场景样本数 = 45', SCENES.length === 45, String(SCENES.length));
+check('场景样本数 = 57（45 存量 + 12 idle）', SCENES.length === 57, String(SCENES.length));
 let clsBad = [];
 for (const [text, want] of SCENES) {
   const got = classifyMessage(text);
   if (got.emotion !== want) clsBad.push(`${text}→${got.emotion}(${want} 期望)`);
 }
-check('45 场景全部命中预期情绪', clsBad.length === 0, clsBad.slice(0, 4).join(', '));
+check('57 场景全部命中预期情绪', clsBad.length === 0, clsBad.slice(0, 4).join(', '));
 check('空串 / 纯空白 → waiting 兜底（score 0）',
   classifyMessage('').emotion === 'waiting' && classifyMessage('').score === 0 &&
   classifyMessage('   ').emotion === 'waiting');
@@ -128,21 +147,30 @@ check('空串 / 纯空白 → waiting 兜底（score 0）',
 section('4. 守界反例：高危单字不误抢');
 /* 高危单字（错/累/烦/难/忙/困/急）刻意不收——防「不错/累加/麻烦/好难/帮忙/困难/别急」误报
  * （ISSUE-20261220-001 D1：「急」曾裸收致「不急，慢慢来」落崩溃中，已删词组化）；
-   含工作词的句子落 working 是正确归类，断言的是不误抢 overwhelmed/apologizing。 */
+   含工作词的句子落 working 是正确归类，断言的是不误抢 overwhelmed/apologizing。
+   v3.1 idle 守界：「不困/睡不着」否定语境不落 idle-sleepy（「困」单字不收、
+   「睡一会/想睡」词组与否定形不连续匹配）。 */
 const GUARD = [
   ['今天天气不错', 'waiting'], ['累加一下数据', 'working'], ['帮个忙呗', 'waiting'],
   ['好难啊，怎么办', 'confused'], ['麻烦你传个文件', 'working'], ['困难户的认定标准', 'waiting'],
-  ['不急，慢慢来', 'waiting'], ['别急，文件马上处理好', 'working']
+  ['不急，慢慢来', 'waiting'], ['别急，文件马上处理好', 'working'],
+  ['不困，继续改一下这个 bug', 'working'], ['睡不着，失眠了', 'waiting']
 ];
 let guardBad = [];
 for (const [text, want] of GUARD) {
   const got = classifyMessage(text);
   if (got.emotion !== want) guardBad.push(`${text}→${got.emotion}(${want} 期望)`);
 }
-check('守界反例 8 条全部不误抢', guardBad.length === 0, guardBad.join(', '));
+check('守界反例 10 条全部不误抢', guardBad.length === 0, guardBad.join(', '));
 check('急迫词组化后「急死了」仍可达 overwhelmed', classifyMessage('急死了，快点交').emotion === 'overwhelmed');
 check('位次权重生效：道歉位次高于工作（「弄错了，改一下」落 apologizing 而非 working）',
   classifyMessage('弄错了，改一下').emotion === 'apologizing');
+check('存量困倦契约：强负面「困了」仍落 overwhelmed（idle-sleepy 只收温和打盹词）',
+  classifyMessage('困了').emotion === 'overwhelmed');
+check('idle 位次低于 answering：「陪我聊聊」落 answering（对话请求优先于待机）',
+  classifyMessage('陪我聊聊').emotion === 'answering');
+check('idle 词长优先于 waiting：「没事做」落 idle 而非 waiting「没事」',
+  classifyMessage('没事做').emotion === 'idle');
 
 section('5. 可插拔识别器');
 check('options.classifier 整体覆盖生效',
@@ -151,15 +179,17 @@ check('自定义 classifier 透传 matched / score',
   classifyMessage('随便什么', () => ({ emotion: 'overwhelmed', matched: 'x', score: 9 })).matched === 'x');
 check('自定义 classifier 返回非法主题 → waiting 兜底',
   classifyMessage('随便什么', () => ({ emotion: 'happy' })).emotion === 'waiting');
-check('THEMES 基础主题表完整',
-  THEMES.join(',') === 'waiting,working,answering,confused,apologizing,overwhelmed');
+check('THEMES 基础主题表完整（10 主题）',
+  THEMES.join(',') === 'waiting,working,answering,confused,apologizing,overwhelmed,idle,idle-sleepy,idle-curious,idle-blank');
 
 section('6. Preloader 预载协议（Node 桩：手动触发 onload）');
 {
   const m0 = mark();
   const agent = new XiaodaiAgent(fakeEl(), { basePath: 'gif/', theme: 'waiting' });
   const p = agent.preloader;
-  check('素材寻址约定 {basePath}{theme}_32.gif', p.path('waiting') === 'gif/waiting_32.gif', p.path('waiting'));
+  check('素材寻址约定 {basePath}{theme}_{frames}.gif（标准档 _32 / idle-blank _16）',
+    p.path('waiting') === 'gif/waiting_32.gif' && p.path('idle') === 'gif/idle_32.gif' &&
+    p.path('idle-blank') === 'gif/idle-blank_16.gif', p.path('idle-blank'));
   check('构造即发起当前主题预载（切片内恰 1 个 waiting img）',
     !!imgSince(m0, 'waiting') && imgSince(m0, 'waiting').src === 'gif/waiting_32.gif');
   let fired = 0;
@@ -171,7 +201,7 @@ section('6. Preloader 预载协议（Node 桩：手动触发 onload）');
   check('onload 后回调全量触发、缓存就绪', fired === 1 && !!p.cache.waiting);
   p.ready('waiting', () => fired++);   /* 缓存命中 → 同步回调 */
   check('缓存命中 → 后续 ready 同步回调', fired === 2);
-  /* warmup：其余 5 主题排队预载，逐个 onload 后回调 */
+  /* warmup：其余 9 主题排队预载，逐个 onload 后回调 */
   let warmed = false;
   p.warmup(() => { warmed = true; });
   for (const t of THEMES) {
@@ -195,7 +225,7 @@ section('7. Bot 构造副作用与方法链');
   imgSince(m1, 'answering').onload();
   const st = bot.getState();
   check('getState 快照键集 { version, emotion, pending }',
-    Object.keys(st).sort().join(',') === 'emotion,pending,version' && st.version === '3.0.0' &&
+    Object.keys(st).sort().join(',') === 'emotion,pending,version' && st.version === '3.1.0' &&
     st.emotion === 'answering' && st.pending === null);
   let hit = 0;
   const fn = () => hit++;
