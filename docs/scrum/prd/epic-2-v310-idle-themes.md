@@ -48,7 +48,7 @@ v3.0 design 定稿状态不受影响：对外接口协议（§4）零变更（TH
 
 ## Story 列表
 
-- [ ] STORY-2-01: v5 素材落包与门禁适配（GIF 落位 + manifest 10 主题 + verify_assets.py 参数化 + idle 指纹基线）
+- [x] STORY-2-01: v5 素材落包与门禁适配（GIF 落位 + manifest 10 主题 + verify_assets.py 参数化 + idle 指纹基线）
 - [ ] STORY-2-02: idle 运行时接入、词表扩充与 v3.1.0 发行（THEMES + 待机词表 + 守界 + 文档契约 + 三档发布）
 
 ## 排期（甘特）

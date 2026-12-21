@@ -3,12 +3,13 @@ id: "STORY-2-02"
 epic_id: "EPIC-2"
 title: "idle 运行时接入、词表扩充与 v3.1.0 发行（THEMES + 待机词表 + 文档契约 + 三档发布）"
 description: "Agent/Bot THEMES 扩容 10 主题 + 词表扩显式待机词（位次 answering>idle 系>waiting）+ 守界反例扩测 + build/demo/文档版本 v3.1.0 + release 三档与 GitHub Release"
-status: "TODO"
+status: "IN_REVIEW"
 priority: "P1"
 story_points: 3
 assignee: "linview"
-start_date: "2026-12-22"
+start_date: "2026-12-21"
 target_date: "2026-12-23"
+verification_evidence: ["30c9f5e"]
 dependencies:
   - "STORY-2-01"
 tags: ["v3.1.0", "runtime", "classifier", "release"]
@@ -43,22 +44,22 @@ updated_at: "2026-12-21"
 
 ### 功能标准
 
-- [ ] 10 主题可直挂、可 `request({ emotion })` 原子切换；非法 emotion 回落 waiting 不变
-- [ ] 待机词实测触达（如「打哈欠」→ idle-sleepy、「发呆」→ idle-blank、「无聊」→ idle）且 45 存量场景回归全命中
-- [ ] 守界反例不误报（否定语境不落 idle-sleepy 等）
-- [ ] `reactToMessage` 返回五键契约与 `reaction`/`emotion`/`error` 事件协议零变更（存量断言不动）
-- [ ] `xiaodai.js` 头部版本 3.1.0，UMD 双端可用
-- [ ] 三档发布自检全过；GitHub Release v3.1.0 资产 sha256 与 `dist/RELEASE.json` 一致；`releases/v3.1.0/` 归档
+- [x] 10 主题可直挂、可 `request({ emotion })` 原子切换；非法 emotion 回落 waiting 不变
+- [x] 待机词实测触达（如「打哈欠」→ idle-sleepy、「发呆」→ idle-blank、「无聊」→ idle）且 45 存量场景回归全命中
+- [x] 守界反例不误报（否定语境不落 idle-sleepy 等）
+- [x] `reactToMessage` 返回五键契约与 `reaction`/`emotion`/`error` 事件协议零变更（存量断言不动）
+- [x] `xiaodai.js` 头部版本 3.1.0，UMD 双端可用
+- [ ] 三档发布自检全过；GitHub Release v3.1.0 资产 sha256 与 `dist/RELEASE.json` 一致；`releases/v3.1.0/` 归档（三档自检已全绿，Release/归档待 PR 合并后执行）
 
 ### 测试标准（按实现阶段）
 
-- [ ] **[UT]** `node tests/verify.mjs` 全项通过（含 idle 触达 + 守界反例新增断言；词表场景总数、项数以输出为准同步文档）
-- [ ] **[API]** Node `require('./dist/release-min/xiaodai.js')` 冒烟：THEMES 10 项、reactToMessage 待机词返回五键、destroy/error 协议不变
-- [ ] **[E2E]** 浏览器实测 idle 直挂与消息驱动切换、暖机零闪白（探针沿用 STORY-1-02 headless 框架，轮询等落位不同步查）
-- [ ] **[UAT]** 发布档解包三步接入可运行（min-bot 档 idle 主题可达）
+- [x] **[UT]** `node tests/verify.mjs` 全项通过——ALL PASS 45/45（57 场景 + 守界 10 条 + idle 位次/词长/寻址断言；2026-12-21，commit 30c9f5e）
+- [x] **[API]** Node `require('./dist/release-min/xiaodai.js')` 冒烟：THEMES 10 项、待机词五键返回（sleepy/idle 命中 + 守界 waiting）、版本 3.1.0——SMOKE PASS（2026-12-21）
+- [x] **[E2E]** headless Chrome 探针 11/11 ALL PASS（2026-12-21，/tmp/e2e_v310 临时探针不入库）：idle 直挂轮询落位 / idle-blank `_16.gif` 寻址 / 消息驱动切 idle-sleepy→idle-blank / 暖机后同步切换 / 守界「不困」「睡不着」→ waiting
+- [x] **[UAT]** release 三档自检逐档过（边界干净 / 10 主题 / GIF 字节一致 / Node 冒烟）——min 档 7.40 MB、bot 档 7.56 MB、full 档 36.06 MB
 
 ## 实施计划
 
-- [ ] Phase 1: THEMES 扩容 + 词表扩充 + verify.mjs 扩测跑通
-- [ ] Phase 2: build VERSION / demo 页 / 文档契约同步（对照源码逐字复核）
-- [ ] Phase 3: release.py 三档 + GitHub Release v3.1.0 + releases/ 归档
+- [x] Phase 1: THEMES 扩容 + 词表扩充 + verify.mjs 扩测跑通
+- [x] Phase 2: build VERSION / demo 页 / 文档契约同步（对照源码逐字复核）
+- [ ] Phase 3: release.py 三档 + GitHub Release v3.1.0 + releases/ 归档（三档已完成，Release/归档待 PR 合并）
