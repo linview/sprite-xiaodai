@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>magic-xiaodai · 情绪 Sprite + Reaction Bot</title>
-<meta name="description" content="同一角色、6 种情绪、每主题一张 32 帧 GIF（5 秒循环直挂）；预载零闪白、排队后写覆盖、中英文情绪识别。零依赖单文件 xiaodai.js。">
+<meta name="description" content="同一角色、10 个主题（6 情绪 + 4 idle 待机）、每主题一张 GIF（标准档 32 帧/5s，idle-blank 16 帧/2s 直挂）；预载零闪白、排队后写覆盖、中英文情绪识别。零依赖单文件 xiaodai.js。">
 <style>
 /* SPA 外壳样式：导航、视图切换、通用按钮。首页与 Bot 演示页的样式分别作用域化到 #view-home / #view-bot。 */
 :root{
@@ -84,14 +84,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     <div class="hero-copy">
       <div class="eyebrow"><i></i>零依赖 · 单文件 xiaodai.js · 6 情绪 GIF 守成档</div>
       <h1>让问答 AI 的回应<br><em>有表情、有分寸、有活人感</em></h1>
-      <p class="lead">同一角色、6 种情绪、每主题一张 32 帧 GIF（5 秒循环直挂）。工程能力全部压在响应层：预载完成度检测、切换零闪白、排队后写覆盖、可插拔识别器——接入面小而确定，素材表现完整保留。</p>
+      <p class="lead">同一角色、10 个主题（6 情绪 + 4 idle 待机）、每主题一张 GIF（标准档 32 帧/5s，idle-blank 16 帧/2s 直挂）。工程能力全部压在响应层：预载完成度检测、切换零闪白、排队后写覆盖、可插拔识别器——接入面小而确定，素材表现完整保留。</p>
       <div class="cta">
         <a class="btn-lg primary" href="#/bot">进入 Reaction Bot 演示 →</a>
         <a class="btn-lg ghost" href="#quickstart">三步接入</a>
       </div>
       <dl class="stats">
-        <div><dt>6</dt><dd>情绪主题</dd></div>
-        <div><dt>32</dt><dd>帧 / 每主题 GIF</dd></div>
+        <div><dt>10</dt><dd>情绪+待机主题</dd></div>
+        <div><dt>32</dt><dd>帧标准档（idle-blank 16）</dd></div>
         <div><dt>45</dt><dd>场景识别样本全命中</dd></div>
         <div><dt>0</dt><dd>第三方依赖</dd></div>
       </dl>
@@ -118,7 +118,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     <div class="section-head">
       <div class="tag">Emotions</div>
       <h2>六种情绪，每种一张完整循环</h2>
-      <p>每主题 32 帧采样自原始视频、经全帧稳定化后合成 5 秒循环 GIF，直挂自播。卡片里的小戴就是真实交付素材本身——预载后点击可即时切换。</p>
+      <p>每主题 32 帧采样自原始视频、经全帧稳定化后合成 5 秒循环 GIF（idle-blank 为 16 帧/2 秒降帧率档），直挂自播。卡片里的小戴就是真实交付素材本身——预载后点击可即时切换。</p>
     </div>
     <div class="emo-grid" id="emoGrid"></div>
   </div>
@@ -181,7 +181,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
           <text x="180" y="106" text-anchor="middle" font-size="9.5" fill="#6d7890">45 场景样本全命中 · 高危单字不收防误报 · classifier 可整体替换</text>
         </svg>
         <h3>中英文情绪识别</h3>
-        <p>内置规则词表把一句话映射到 6 种情绪，评分兼顾词长与主题位次；可用 <code>options.classifier</code> / <code>persona.classifier</code> 换成自己的模型。</p>
+        <p>内置规则词表把一句话映射到 10 个主题（v3.1 增补 idle 待机词），评分兼顾词长与主题位次；可用 <code>options.classifier</code> / <code>persona.classifier</code> 换成自己的模型。</p>
       </div>
 
       <div class="cap-card">
@@ -324,7 +324,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 <section id="view-bot" class="view" hidden>
   <header>
     <h1>Reaction Bot · 情绪主题切换</h1>
-    <div class="sub">同一角色 / 6 主题 {theme}_32.gif（320×364 · 5 秒循环直挂）；消息情绪识别 → 预载完成后原子切换，零闪白。v2 帧驱动 API（动作短语 / 顿挫 / 活跃度 / seed）在 v3 守成档不存在，接口协议见设计文档 §4。</div>
+    <div class="sub">同一角色 / 10 主题 {theme}_{frames}.gif（320×364 · 标准档 5s、idle 待机档 idle-blank 2s 直挂）；消息情绪识别 → 预载完成后原子切换，零闪白。v2 帧驱动 API（动作短语 / 顿挫 / 活跃度 / seed）在 v3 守成档不存在，接口协议见设计文档 §4。</div>
     <div class="links">
       <a href="#/">← 返回首页</a>
       <a href="preview-reaction-bot.html" id="standaloneLink">独立页面打开本页 →</a>
@@ -341,7 +341,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
           <div class="group"><label>情绪主题</label><span id="themePills"></span></div>
         </div>
         <div class="toolbar">
-          <div class="group"><button class="btn" id="warmup">预载全部 6 主题</button></div>
+          <div class="group"><button class="btn" id="warmup">预载全部 10 主题</button></div>
           <div class="group"><button class="btn" id="bgToggle">深/浅背景（验 GIF 硬边）</button></div>
         </div>
 
@@ -370,7 +370,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     <div class="card notes">
       <h2>机制说明</h2>
       <ol>
-        <li><b>GIF 直挂自播：</b>每个情绪主题是一张 32 帧 GIF（<code>{basePath}{theme}_32.gif</code>），由 <code>&lt;img&gt;</code> 直接播放，内容真实感完整保留，5 秒循环。</li>
+        <li><b>GIF 直挂自播：</b>每个主题是一张 GIF（<code>{basePath}{theme}_{frames}.gif</code>，标准档 32 帧/5s，idle-blank 16 帧/2s），由 <code>&lt;img&gt;</code> 直接播放，内容真实感完整保留，无缝循环。</li>
         <li><b>预载零闪白：</b>主题切换前先预载目标 GIF，decode 完成后才原子替换 <code>src</code>——暖机后切换无任何白屏/空帧。</li>
         <li><b>排队后写覆盖：</b>预载进行中收到新的切换请求时，旧目标直接作废、只生效最新一条——连续快速操作不会闪现中间主题。</li>
         <li><b>中英文情绪识别：</b>内置规则词表（round-2 全主题增强版，评分 = 匹配词长 + 位次权重），可用 <code>options.classifier</code> / <code>persona.classifier</code> 整体替换为自己的模型。</li>
@@ -395,7 +395,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
 <script src="xiaodai.js"></script>
 <script>
-/* 首页逻辑（v3 守成 GIF 档）：Hero 实时 Reaction Bot + 情绪图鉴 6 张 GIF 直挂。
+/* 首页逻辑（v3 守成 GIF 档）：Hero 实时 Reaction Bot + 情绪图鉴 10 张 GIF 直挂。
  * 暴露 window.__homeView，供 SPA 路由按需初始化。
  * （v2 帧驱动逻辑——PHRASES / CADENCE / 16 帧循环精灵 / pause·play——已随守成形态移除；
  *   GIF 由浏览器自播，无帧驱动定时器。） */
@@ -407,8 +407,12 @@ window.__homeView = (function () {
   var $;
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机·俏皮', 'idle-sleepy': '待机·困倦', 'idle-curious': '待机·好奇', 'idle-blank': '待机·发呆'
   };
+  /* 帧数档（与 manifest/Agent FRAMES 一致）：标准档 _32 / 5s；idle-blank 例外 _16 / 2s */
+  function gifName(id) { return id + (id === 'idle-blank' ? '_16.gif' : '_32.gif'); }
+  function gifMeta(id) { return id === 'idle-blank' ? '16 帧 · 2s 循环' : '32 帧 · 5s 循环'; }
 
   function buildHero() {
     var Bot = window.XiaodaiReactionBot;
@@ -443,7 +447,7 @@ window.__homeView = (function () {
     $('heroPreload').textContent = '暖机中…';
     heroBot.preloader.warmup(function () {
       $('heroBadge').className = 'badge normal';
-      $('heroBadge').textContent = '全部 6 主题已预载';
+      $('heroBadge').textContent = '全部 10 主题已预载';
       $('heroPreload').textContent = '全部就绪 · 切换零闪白';
     });
   }
@@ -465,11 +469,11 @@ window.__homeView = (function () {
 
       var head = document.createElement('div');
       head.className = 'emo-head';
-      head.innerHTML = '<h3>' + (LABELS[id] || id) + '</h3><span class="en">' + id + '_32.gif</span>';
+      head.innerHTML = '<h3>' + (LABELS[id] || id) + '</h3><span class="en">' + gifName(id) + '</span>';
 
       var meta = document.createElement('div');
       meta.className = 'emo-meta';
-      meta.innerHTML = '<span>32 帧 · 5s 循环</span><span>GIF 直挂自播</span>';
+      meta.innerHTML = '<span>' + gifMeta(id) + '</span><span>GIF 直挂自播</span>';
 
       var link = document.createElement('a');
       link.className = 'emo-link';
@@ -544,7 +548,8 @@ window.__botView = (function () {
   var bot = null;
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机·俏皮', 'idle-sleepy': '待机·困倦', 'idle-curious': '待机·好奇', 'idle-blank': '待机·发呆'
   };
 
   api.init = function (opts) {
@@ -617,7 +622,7 @@ window.__botView = (function () {
     });
 
     $('warmup').onclick = function () {
-      pushTrace('预载全部 6 主题…');
+      pushTrace('预载全部 10 主题…');
       bot.preloader.warmup(function () { pushTrace('全部就绪，后续切换零等待（零闪白）'); });
     };
     $('bgToggle').onclick = function () {
@@ -651,7 +656,7 @@ window.__botView = (function () {
     $('cap').textContent = themeName(bot.emotion);
     $('sub').textContent = bot.emotion + ' · 32 帧 GIF · 5s 循环直挂';
     $('state').textContent = themeName(bot.emotion);
-    appendMsg('bot', '你好，我是小戴。发一句话试试看，我会根据语气切换情绪主题；也可以先点「预载全部 6 主题」再切换，观察零闪白。');
+    appendMsg('bot', '你好，我是小戴。发一句话试试看，我会根据语气切换情绪主题；也可以先点「预载全部 10 主题」再切换，观察零闪白。');
 
     api.ready = true;
     return api;
