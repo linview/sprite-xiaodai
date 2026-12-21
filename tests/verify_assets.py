@@ -6,7 +6,8 @@
 运行时逻辑校验见 tests/verify.mjs；任一失败即 exit 1（发布预检门禁）。
 
 v2 帧驱动素材校验（16 帧 PNG sheet / 单帧图 / v4 稳定化指标）随 v3 守成档退役：
-v2 素材（sheets/、frames*/）已定版封存留档，其校验器见 git 历史（2.0.2）。
+v2 素材（sheets/、frames*/）已随 2026-12-21 仓库精简移除（v2 定版交付物见 GitHub Release
+v2.0.0 / v2.0.1 附件）；本脚本自身沿革见 git 历史（2.0.2 版本时点）。
 
 POC 字节基线沿革：STORY-1-01 落包时以 docs/analysis/poc_32frame_adoption/demo/assets/gif/
 冗余副本作对照；STORY-1-02 POC 清理（2026-12-20 裁决）删该副本，基线升级为内联指纹常量

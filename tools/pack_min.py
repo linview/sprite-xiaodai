@@ -141,7 +141,7 @@ def main():
     trimmed['pack'] = {
         'kind': 'runtime-min',
         'asset_format': 'gif',
-        'note': '仅含守成 GIF 素材；WebP 留档与 v2 sheet 不随轻量档发布，见工程仓',
+        'note': '仅含守成 GIF 素材；WebP 留档（docs/analysis/）不随轻量档发布，见工程仓或 full 档',
     }
     with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump(trimmed, fh, ensure_ascii=False, indent=2)
