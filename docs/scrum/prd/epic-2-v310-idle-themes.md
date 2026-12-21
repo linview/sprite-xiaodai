@@ -2,12 +2,13 @@
 id: "EPIC-2"
 title: "v3.1.0 idle 待机主题增补（素材包 v3.0.0-v5 接入）"
 description: "v5 素材包 4 个 idle 待机主题落包 + 词表扩充 + 发布三档，交付包 v3.0.0 → v3.1.0（MINOR）"
-status: "IN_PROGRESS"
+status: "COMPLETED"
 priority: "P1"
 layer: "CROSS_LAYER"
 owner: "linview"
 start_date: "2026-12-21"
 target_date: "2026-12-23"
+completed_date: "2026-12-21"
 stories:
   - "STORY-2-01"
   - "STORY-2-02"
@@ -49,7 +50,7 @@ v3.0 design 定稿状态不受影响：对外接口协议（§4）零变更（TH
 ## Story 列表
 
 - [x] STORY-2-01: v5 素材落包与门禁适配（GIF 落位 + manifest 10 主题 + verify_assets.py 参数化 + idle 指纹基线）
-- [ ] STORY-2-02: idle 运行时接入、词表扩充与 v3.1.0 发行（THEMES + 待机词表 + 守界 + 文档契约 + 三档发布）
+- [x] STORY-2-02: idle 运行时接入、词表扩充与 v3.1.0 发行（THEMES + 待机词表 + 守界 + 文档契约 + 三档发布）
 
 ## 排期（甘特）
 
@@ -68,5 +69,5 @@ gantt
 - [x] `node tests/verify.mjs` 与 `python3 tests/verify_assets.py` 全过（项数随 idle 扩测增长，以输出为准）——45/45 + 8/8 ALL PASS（2026-12-21）
 - [x] 10 主题全部可直挂、可 `request({ emotion })` 原子切换（含 idle-blank 16 帧档）——E2E 探针 11/11 + min 档冒烟 PASS
 - [x] 词表待机词实测命中 + 守界反例（「不困」「睡不着」类）不误报——57 场景 + 守界 10 条断言全过
-- [ ] `python3 tools/release.py --zip` 三档全过，GitHub Release v3.1.0（Latest，min/bot 两 zip + sha256 + RELEASE notes；归档按 PR #7 策略由 GitHub Release 承载）（三档已全绿，Release 待 PR 合并）
+- [x] `python3 tools/release.py --zip` 三档全过，GitHub Release [v3.1.0](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0)（Latest）已发布：min/bot 两 zip + sha256 + RELEASE notes，归档按 PR #7 策略由 GitHub Release 承载（2026-12-21，PR #8 合并 61bc8ec）
 - [x] 门面文档（使用文档/README）与源码实测逐字对照（不变量 3）——词表/主题表/寻址约定/API 断言按 src/ 与构建产物实测回填

@@ -3,13 +3,14 @@ id: "STORY-2-02"
 epic_id: "EPIC-2"
 title: "idle 运行时接入、词表扩充与 v3.1.0 发行（THEMES + 待机词表 + 文档契约 + 三档发布）"
 description: "Agent/Bot THEMES 扩容 10 主题 + 词表扩显式待机词（位次 answering>idle 系>waiting）+ 守界反例扩测 + build/demo/文档版本 v3.1.0 + release 三档与 GitHub Release"
-status: "IN_REVIEW"
+status: "COMPLETED"
 priority: "P1"
 story_points: 3
 assignee: "linview"
 start_date: "2026-12-21"
 target_date: "2026-12-23"
-verification_evidence: ["1adcb9c"]
+completed_date: "2026-12-21"
+verification_evidence: ["1adcb9c", "906cf96", "61bc8ec"]
 dependencies:
   - "STORY-2-01"
 tags: ["v3.1.0", "runtime", "classifier", "release"]
@@ -49,17 +50,17 @@ updated_at: "2026-12-21"
 - [x] 守界反例不误报（否定语境不落 idle-sleepy 等）
 - [x] `reactToMessage` 返回五键契约与 `reaction`/`emotion`/`error` 事件协议零变更（存量断言不动）
 - [x] `xiaodai.js` 头部版本 3.1.0，UMD 双端可用
-- [ ] 三档发布自检全过；GitHub Release v3.1.0 资产 sha256 与 `dist/RELEASE.json` 一致（归档按 PR #7 策略由 GitHub Release 承载，releases/ 已废止）（三档自检已全绿，Release 待 PR 合并后执行）
+- [x] 三档发布自检全过；GitHub Release [v3.1.0](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0)（Latest）已发布：min/bot 两 zip + sha256 附件，资产字节数与本地产物逐一致（min 7,683,740 / bot 7,751,179）（归档按 PR #7 策略由 GitHub Release 承载）
 
 ### 测试标准（按实现阶段）
 
-- [x] **[UT]** `node tests/verify.mjs` 全项通过——ALL PASS 45/45（57 场景 + 守界 10 条 + idle 位次/词长/寻址断言；2026-12-21，commit 30c9f5e）
+- [x] **[UT]** `node tests/verify.mjs` 全项通过——ALL PASS 45/45（57 场景 + 守界 10 条 + idle 位次/词长/寻址断言；2026-12-21，commit 1adcb9c，历史重写前 30c9f5e）
 - [x] **[API]** Node `require('./dist/release-min/xiaodai.js')` 冒烟：THEMES 10 项、待机词五键返回（sleepy/idle 命中 + 守界 waiting）、版本 3.1.0——SMOKE PASS（2026-12-21）
 - [x] **[E2E]** headless Chrome 探针 11/11 ALL PASS（2026-12-21，/tmp/e2e_v310 临时探针不入库）：idle 直挂轮询落位 / idle-blank `_16.gif` 寻址 / 消息驱动切 idle-sleepy→idle-blank / 暖机后同步切换 / 守界「不困」「睡不着」→ waiting
-- [x] **[UAT]** release 三档自检逐档过（边界干净 / 10 主题 / GIF 字节一致 / Node 冒烟）——min 档 7.40 MB、bot 档 7.56 MB、full 档 36.06 MB
+- [x] **[UAT]** release 三档自检逐档过（边界干净 / 10 主题 / GIF 字节一致 / Node 冒烟）——重定基后重跑：min zip 7.33 MB / bot zip 7.39 MB / full zip 9.78 MB（2026-12-21，commit 906cf96；Pages 部署 CI success）
 
 ## 实施计划
 
 - [x] Phase 1: THEMES 扩容 + 词表扩充 + verify.mjs 扩测跑通
 - [x] Phase 2: build VERSION / demo 页 / 文档契约同步（对照源码逐字复核）
-- [ ] Phase 3: release.py 三档 + GitHub Release v3.1.0（Latest + RELEASE notes）（三档已完成，Release/归档待 PR 合并）
+- [x] Phase 3: release.py 三档 + GitHub Release v3.1.0（Latest + RELEASE notes，PR #8 合并 61bc8ec 后发布）
