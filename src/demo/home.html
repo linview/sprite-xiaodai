@@ -4,14 +4,14 @@
     <div class="hero-copy">
       <div class="eyebrow"><i></i>零依赖 · 单文件 xiaodai.js · 6 情绪 GIF 守成档</div>
       <h1>让问答 AI 的回应<br><em>有表情、有分寸、有活人感</em></h1>
-      <p class="lead">同一角色、6 种情绪、每主题一张 32 帧 GIF（5 秒循环直挂）。工程能力全部压在响应层：预载完成度检测、切换零闪白、排队后写覆盖、可插拔识别器——接入面小而确定，素材表现完整保留。</p>
+      <p class="lead">同一角色、10 个主题（6 情绪 + 4 idle 待机）、每主题一张 GIF（标准档 32 帧/5s，idle-blank 16 帧/2s 直挂）。工程能力全部压在响应层：预载完成度检测、切换零闪白、排队后写覆盖、可插拔识别器——接入面小而确定，素材表现完整保留。</p>
       <div class="cta">
         <a class="btn-lg primary" href="#/bot">进入 Reaction Bot 演示 →</a>
         <a class="btn-lg ghost" href="#quickstart">三步接入</a>
       </div>
       <dl class="stats">
-        <div><dt>6</dt><dd>情绪主题</dd></div>
-        <div><dt>32</dt><dd>帧 / 每主题 GIF</dd></div>
+        <div><dt>10</dt><dd>情绪+待机主题</dd></div>
+        <div><dt>32</dt><dd>帧标准档（idle-blank 16）</dd></div>
         <div><dt>45</dt><dd>场景识别样本全命中</dd></div>
         <div><dt>0</dt><dd>第三方依赖</dd></div>
       </dl>
@@ -38,7 +38,7 @@
     <div class="section-head">
       <div class="tag">Emotions</div>
       <h2>六种情绪，每种一张完整循环</h2>
-      <p>每主题 32 帧采样自原始视频、经全帧稳定化后合成 5 秒循环 GIF，直挂自播。卡片里的小戴就是真实交付素材本身——预载后点击可即时切换。</p>
+      <p>每主题 32 帧采样自原始视频、经全帧稳定化后合成 5 秒循环 GIF（idle-blank 为 16 帧/2 秒降帧率档），直挂自播。卡片里的小戴就是真实交付素材本身——预载后点击可即时切换。</p>
     </div>
     <div class="emo-grid" id="emoGrid"></div>
   </div>
@@ -101,7 +101,7 @@
           <text x="180" y="106" text-anchor="middle" font-size="9.5" fill="#6d7890">45 场景样本全命中 · 高危单字不收防误报 · classifier 可整体替换</text>
         </svg>
         <h3>中英文情绪识别</h3>
-        <p>内置规则词表把一句话映射到 6 种情绪，评分兼顾词长与主题位次；可用 <code>options.classifier</code> / <code>persona.classifier</code> 换成自己的模型。</p>
+        <p>内置规则词表把一句话映射到 10 个主题（v3.1 增补 idle 待机词），评分兼顾词长与主题位次；可用 <code>options.classifier</code> / <code>persona.classifier</code> 换成自己的模型。</p>
       </div>
 
       <div class="cap-card">

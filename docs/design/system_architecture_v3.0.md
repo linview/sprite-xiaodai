@@ -22,9 +22,9 @@ version_history:
 | 坐标 | 值 | 说明 |
 |---|---|---|
 | 产品里程碑 | **v0.3.0** | 本文档的设计对象（issue #4 的情绪辨识度与抖动问题在此版本解决） |
-| 交付包版本 | 3.0.0 | `tools/build.mjs` 的 `VERSION`，打进交付 JS 头部（major：素材换代 + 行为层形态翻转） |
-| 素材包 | v3.0.0-v4 | 视频采样 32 帧资产（6 主题 GIF 主交付 + WebP sheet/PNG 帧留档） |
-| 文档版本 | system_architecture v3.0 | 本文档，supersedes v2.0（已归档） |
+| 交付包版本 | 3.0.0 → **3.1.0** | `tools/build.mjs` 的 `VERSION`，打进交付 JS 头部（major：素材换代 + 行为层形态翻转；v3.1：idle 待机主题增补，见 §10） |
+| 素材包 | v3.0.0-v4 → **v3.0.0-v5** | 视频采样 32 帧资产（存量 6 主题 GIF 主交付 + WebP sheet/PNG 帧留档；v5 = v4 逐字节一致 + 4 个 idle 待机主题） |
+| 文档版本 | system_architecture v3.0 + **v3.1 增补** | 本文档，supersedes v2.0（已归档） |
 
 > 引用链：设计动议 [analysis/research_32frame_adoption_v2.md](../analysis/research_32frame_adoption_v2.md)（status: adopted）· POC 结论与证据 [analysis/poc_32frame_adoption/README.md](../analysis/poc_32frame_adoption/README.md)（机器判据全过 + 盲评与终裁记录）· 上一版设计 [archive/system_architecture_v2.0_20261220.md](archive/system_architecture_v2.0_20261220.md)
 
@@ -369,4 +369,36 @@ flowchart TD
 
 ---
 
-*本文档由 proposal v2（adopted）+ POC 证据目录 + 盲评终裁驱动成文；实施 Story（§8）完成后升版为 as-built 并归档本文档。*
+## 10. v3.1.0 增补：idle 待机主题（素材包 v3.0.0-v5 接入）
+
+> 增补性质：**接口协议（§4）零变更**的向后兼容扩充——THEMES 6→10、寻址约定按帧数档参数化；
+> 无未实证技术假设（GIF 直挂形态已实证，idle-blank 16 帧仅元数据参数差异），不触发 analysis proposal / POC 流程。
+> 交付记录：EPIC-2（STORY-2-01 素材落包与门禁 / STORY-2-02 运行时与发行），2026-12-21。
+
+### 10.1 主题与帧数档
+
+| 主题 | label | 帧数档 | 表现 |
+|---|---|---|---|
+| `idle` | 待机中·俏皮 | 32 帧 / 5s | 眨眼 wink、手指点脸颊、侧望微笑 |
+| `idle-sleepy` | 待机中·困倦 | 32 帧 / 5s | 眼皮下沉、打哈欠掩嘴、低头打盹 |
+| `idle-curious` | 待机中·好奇 | 32 帧 / 5s | 睁大眼转头张望、身体前倾 |
+| `idle-blank` | 待机中·发呆 | **16 帧 / 2s（例外档）** | 面无表情放空凝视；变化少故降帧率（125ms/帧，9 帧镜像循环） |
+
+- 寻址约定从 `{basePath}{theme}_32.gif` 放宽为 **`{basePath}{theme}_{frame_count}.gif`**（标准档 `_32`、idle-blank `_16`），运行时以 `FRAMES` 例外表实现（未列出主题 = 标准档 32）。
+- 素材形态不变（仍是 GIF 直挂自播），§5 素材方案对 idle 系列同样适用；idle 主题无 WebP 留档（`webp_archive` 归档机制维持存量 6 主题）。
+- 门禁（`tests/verify_assets.py`）帧数/时长/fps/命名按主题声明参数化（档表 32→6.4fps/5s、16→8fps/2s）；sha256 冻结指纹基线 6→10 条（存量 POC 冻结 + idle v5 落包冻结），新素材准入沿用 POC §八 指纹门禁流程。
+
+### 10.2 词表边界（§3.2 的 v3.1 扩充）
+
+- 新增 idle 待机词规则，位次整体插在 `answering` 与 `waiting` 之间：`idle-sleepy > idle-curious > idle-blank > idle`；`waiting` 兜底语义不变。
+- 词条全部双字以上词组（不变量 2 对新词同样适用）；「不困」「睡不着」否定语境不误报（守界反例回归断言）。
+- **存量契约不动**：强负面困倦词（「困了」「困死」「想睡」「没睡」）维持 `overwhelmed`；「待机」「待命」维持 `waiting`；「陪我聊聊」落 `answering`（对话请求优先于待机）。
+- 实测口径：57 场景全命中（45 存量 + 12 idle）+ 守界反例 10 条（`tests/verify.mjs` §3/§4）。
+
+### 10.3 版本判定
+
+新主题 + 词表扩充 = **MINOR**（发布SOP §7）→ 交付包 3.1.0；产品方初提的 3.0.1 经判定表复核改判（EPIC-2 定版决策记录）。
+
+---
+
+*本文档由 proposal v2（adopted）+ POC 证据目录 + 盲评终裁驱动成文；实施 Story（§8）完成后升版为 as-built 并归档本文档。v3.1 增补（§10）随 EPIC-2 落档，接口协议 §4 未动。*

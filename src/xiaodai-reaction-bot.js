@@ -18,15 +18,18 @@
 (function (global) {
   'use strict';
 
-  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
-  var VERSION = '3.0.0';
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed',
+    'idle', 'idle-sleepy', 'idle-curious', 'idle-blank'];
+  var VERSION = '3.1.0';
 
-  /* 中英文规则 v0.3.0 定稿词表（design v3.0 §3.2，round-2 全主题增强）：
-     6 主题全增强——apologizing/confused/working/answering 扩词、overwhelmed 冻结 POC 扩充版（60+ 词条）、
-     waiting 新增显式待机词（位次最低，兜底语义不变）。评分 = 匹配词长 + 位次权重
-     （rules 位次：apologizing > overwhelmed > confused > working > answering > waiting），
-     persona.classifier / options.classifier 可整体覆盖。高危单字（错/累/烦/难/忙/困）刻意不收，
-     防「累加/麻烦/好难/帮忙/困难/忙里偷闲」误报。 */
+  /* 中英文规则词表（design v3.0 §3.2 定稿 + v3.1 idle 待机扩充）：
+     6 情绪主题 = v0.3.0 定稿（round-2 全主题增强、overwhelmed 冻结 POC 扩充版、waiting 显式待机词兜底）；
+     v3.1 增补 4 个 idle 待机主题（素材包 v3.0.0-v5），位次插在 answering 与 waiting 之间。
+     评分 = 匹配词长 + 位次权重（rules 位次：apologizing > overwhelmed > confused > working > answering
+     > idle-sleepy > idle-curious > idle-blank > idle > waiting）。
+     「困了/困死/想睡/没睡」等强负面困倦词维持 overwhelmed（存量实测契约不動）；
+     idle-sleepy 只收打盹/哈欠类温和待机词。persona.classifier / options.classifier 可整体覆盖。
+     高危单字（错/累/烦/难/忙/困）刻意不收，防「累加/麻烦/好难/帮忙/困难/忙里偷闲」「不困」误报。 */
   function classifyMessage(text, customClassifier) {
     if (typeof customClassifier === 'function') {
       var custom = customClassifier(String(text == null ? '' : text)) || {};
@@ -44,6 +47,10 @@
       { emotion: 'confused', re: /(\?|？|不懂|不明白|没明白|没听懂|没懂|没看懂|看不懂|搞不懂|搞不明白|咋|啥|啥意思|啥情况|什么意思|什么情况|什么鬼|什么玩意|疑惑|纳闷|费解|疑问|奇怪|什么叫|为什么|为何|如何|怎么回事|怎么弄|怎么用|怎么办|怎么搞|怎么回|what|why|how|confus|unclear)/i },
       { emotion: 'working', re: /(代码|文件|文档|表格|需求|数据|bug|fix|上线|迭代|测试|优化|重构|联调|评审|review|合并|提测|跟进|翻译|搜一下|找一下|查一下|看一下|看下|过一下|统计|记录|归档|备份|导出|导入|配置|环境|服务|接口|日志|安装|升级|更新|发版|提交|commit|push|重启|启动|运行|生成|处理|执行|分析|汇总|写入|任务|工作|跑一下|改一下|修一下|调一下|检查|部署|发布|打包|整理|排期|推进|code|file|run|build|analyz|task)/i },
       { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|说说|讲讲|聊聊|讲解|说明|咨询|问一下|问个|问下|总结一下|怎么说|科普|hello|hi |explain|answer|tell me)/i },
+      { emotion: 'idle-sleepy', re: /(打哈欠|哈欠|打盹|瞌睡|犯困|午睡|补觉|眯一会|眯一会儿|睡一会|睡一会儿|伸懒腰|无精打采|打不起精神|sleepy|yawn|drowsy|doze)/i },
+      { emotion: 'idle-curious', re: /(好奇|张望|瞅瞅|瞧一瞧|东看看|西看看|看了看四周|探头|探脑袋|这是什么|那是什么|curious|look around|peek)/i },
+      { emotion: 'idle-blank', re: /(发呆|放空|出神|走神|神游|愣住|呆住|大脑空白|呆呆|愣愣|zone out|space out|daze)/i },
+      { emotion: 'idle', re: /(无聊|好闲|闲得|没事做|打发时间|解解闷|闷得慌|陪我玩|跟我玩|聊聊天|bored|boring|kill time)/i },
       { emotion: 'waiting', re: /(等等|等一下|等会|等会儿|稍等|先这样|先到这|就这样吧|就这样了|没事|没事了|不用了|待机|待命|下班|休息|暂停)/i }
     ];
     var best = { emotion: 'waiting', matched: '', score: 0 };
