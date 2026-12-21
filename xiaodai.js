@@ -1,5 +1,5 @@
 /*!
- * xiaodai.js v3.0.0 — magic-xiaodai 情绪 sprite + Reaction Bot
+ * xiaodai.js v3.1.0 — magic-xiaodai 情绪 sprite + Reaction Bot
  * 单文件 · 零依赖 · 浏览器全局 / CommonJS 双模式
  *
  * 内含三部分：
@@ -28,11 +28,12 @@
   var module = __shim;            /* CommonJS shim：三个模块各自写入 shim，互不覆盖 */
 
   /* ================= 1/3 资源清单（来自 manifest.json） ================= */
-  root.XIAODAI_MANIFEST = {"name":"magic-xiaodai emotion sprites","version":"3.0.0","source":"magic-xiaodai.png","character_lock":"同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像","delivery":"v3.0.0 守成 GIF 档（design v3.0 §5）：6 主题 {theme}_32.gif 直挂自播 + 响应层工程化（预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器）","frame":{"width":320,"height":364,"count":32,"layout":"video-sample-32（留档 sheet 为 2 行 × 16 列，5120×728）","unit":"px","format":"GIF（交付档）/ WebP（留档）","archive_sheet_width":5120,"archive_sheet_height":728},"usage":{"delivery":"gif/<id>_32.gif：320×364、5 秒循环直挂（<img> 自播），运行时预载完成后原子切换，零闪白","runtime":"xiaodai.js：浏览器全局直挂 XiaodaiAgent / XiaodaiReactionBot（classifyMessage / THEMES / VERSION 挂构造器静态属性）；Node require 得命名空间 { XiaodaiAgent, XiaodaiReactionBot, classifyMessage, THEMES }","assets_convention":"素材按 {basePath}{theme}_32.gif 约定寻址，basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径","classifier":"内置中英文规则情绪识别（design v3.0 §3.2 词表定稿），可经 options.classifier / options.persona.classifier 整体替换","archive_note":"v2 8/16 帧 PNG sheet 素材与素材管线已随 2026-12-21 仓库精简移除（含历史重写）；本版 32 帧 WebP 留档（webp_archive 字段）保留库内作校验门禁依赖；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件"},"themes":[{"id":"waiting","label":"等待中","en":"Waiting","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/waiting_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/waiting_32_stable.webp"},{"id":"working","label":"工作中","en":"Working","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/working_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/working_32_stable.webp"},{"id":"answering","label":"问答中","en":"Answering","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/answering_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/answering_32_stable.webp"},{"id":"confused","label":"疑惑中","en":"Confused","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/confused_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/confused_32_stable.webp"},{"id":"apologizing","label":"抱歉ing","en":"Apologizing","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/apologizing_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/apologizing_32_stable.webp"},{"id":"overwhelmed","label":"崩溃中","en":"Overwhelmed","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/overwhelmed_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/overwhelmed_32_stable.webp"}]};
+  root.XIAODAI_MANIFEST = {"name":"magic-xiaodai emotion sprites","version":"3.1.0","source":"magic-xiaodai.png","character_lock":"同一角色：深棕长直发 / 白色针织开衫 + 白衬衫领 / 写实柔光半身像","delivery":"v3.1.0 守成 GIF 档（design v3.0 §5 + v3.1 增补）：10 主题（6 情绪 + 4 idle 待机）{theme}_{frames}.gif 直挂自播 + 响应层工程化（预载零闪白 / 排队语义 / 事件协议 / 可插拔识别器）","frame":{"width":320,"height":364,"count":32,"note":"标准档 32 帧 / 5s / 6.4fps；例外 idle-blank 16 帧 / 2s / 8fps（125ms·帧⁻¹，变化少降帧率，帧数以各 theme 声明为准）","layout":"video-sample-32（留档 sheet 为 2 行 × 16 列，5120×728）","unit":"px","format":"GIF（交付档）/ WebP（留档）","archive_sheet_width":5120,"archive_sheet_height":728},"usage":{"delivery":"gif/<id>_<frames>.gif：320×364 直挂（<img> 自播），标准档 5 秒循环（idle-blank 2 秒），运行时预载完成后原子切换，零闪白","runtime":"xiaodai.js：浏览器全局直挂 XiaodaiAgent / XiaodaiReactionBot（classifyMessage / THEMES / VERSION 挂构造器静态属性）；Node require 得命名空间 { XiaodaiAgent, XiaodaiReactionBot, classifyMessage, THEMES }","assets_convention":"素材按 {basePath}{theme}_{frame_count}.gif 约定寻址（标准档 _32、idle-blank _16），basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径","classifier":"内置中英文规则情绪识别（design v3.0 §3.2 词表定稿），可经 options.classifier / options.persona.classifier 整体替换","archive_note":"v2 8/16 帧 PNG sheet 素材与素材管线已随 2026-12-21 仓库精简移除（含历史重写）；本版 32 帧 WebP 留档（webp_archive 字段）保留库内作校验门禁依赖；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件"},"themes":[{"id":"waiting","label":"等待中","en":"Waiting","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/waiting_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/waiting_32_stable.webp"},{"id":"working","label":"工作中","en":"Working","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/working_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/working_32_stable.webp"},{"id":"answering","label":"问答中","en":"Answering","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/answering_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/answering_32_stable.webp"},{"id":"confused","label":"疑惑中","en":"Confused","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/confused_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/confused_32_stable.webp"},{"id":"apologizing","label":"抱歉ing","en":"Apologizing","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/apologizing_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/apologizing_32_stable.webp"},{"id":"overwhelmed","label":"崩溃中","en":"Overwhelmed","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/overwhelmed_32.gif","webp_archive":"docs/analysis/poc_32frame_adoption/assets/sheets/overwhelmed_32_stable.webp"},{"id":"idle","label":"待机中·俏皮","en":"Idle (Playful)","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/idle_32.gif"},{"id":"idle-sleepy","label":"待机中·困倦","en":"Idle (Sleepy)","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/idle-sleepy_32.gif"},{"id":"idle-curious","label":"待机中·好奇","en":"Idle (Curious)","frame_count":32,"fps":6.4,"loop":true,"total_ms":5000,"gif":"gif/idle-curious_32.gif"},{"id":"idle-blank","label":"待机中·发呆","en":"Idle (Blank)","frame_count":16,"fps":8,"loop":true,"total_ms":2000,"gif":"gif/idle-blank_16.gif"}]};
 
   /* ================= 2/3 XiaodaiAgent（src/xiaodai-agent.js） ================= */
-/* magic-xiaodai 情绪 sprite 播放组件（v3.0.0 守成 GIF 档）
- * 素材按约定寻址：{basePath}{theme}_32.gif（320×364，5 秒循环自播）。
+/* magic-xiaodai 情绪 sprite 播放组件（v3.1.0 守成 GIF 档）
+ * 素材按约定寻址：{basePath}{theme}_{frames}.gif（320×364；标准档 _32 / 5 秒循环，
+ * 例外 idle-blank _16 / 2 秒——v3.1 增补 idle 待机系列，manifest 声明为准）。
  * GIF 由 <img> 直挂播放，无帧驱动逻辑；预载缓存 + 原子换 src 保证切换零闪白。
  * v2 帧驱动 API（show/goto/next/setSpeed/setLayer/setPlayback…）在 v3 不存在
  * （守成交付面，见 docs/design/system_architecture_v3.0.md §4/§5）。
@@ -44,11 +45,15 @@
 (function (global) {
   'use strict';
 
-  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed',
+    'idle', 'idle-sleepy', 'idle-curious', 'idle-blank'];
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机中·俏皮', 'idle-sleepy': '待机中·困倦', 'idle-curious': '待机中·好奇', 'idle-blank': '待机中·发呆'
   };
+  /* 帧数档例外表（v3.1）：未列出主题 = 标准档 32 帧；idle-blank 16 帧 / 2s / 8fps */
+  var FRAMES = { 'idle-blank': 16 };
   var FRAME_W = 320;
   var FRAME_H = 364;
 
@@ -65,7 +70,7 @@
     this.loading = {};
   }
   Preloader.prototype.path = function (theme) {
-    return this.basePath + theme + '_32.gif';
+    return this.basePath + theme + '_' + (FRAMES[theme] || 32) + '.gif';
   };
   Preloader.prototype.ready = function (theme, cb) {
     theme = baseOf(theme);
@@ -89,7 +94,7 @@
     img.src = this.path(theme);
   };
   Preloader.prototype.warmup = function (cb) {
-    /* 全主题暖机：6 个 {theme}_32.gif 全部预载完成后回调（可省略 cb） */
+    /* 全主题暖机：10 个 {theme}_{frames}.gif 全部预载完成后回调（可省略 cb） */
     var self = this;
     var left = THEMES.length;
     if (typeof cb !== 'function') cb = function () {};
@@ -211,15 +216,18 @@
 (function (global) {
   'use strict';
 
-  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed'];
-  var VERSION = '3.0.0';
+  var THEMES = ['waiting', 'working', 'answering', 'confused', 'apologizing', 'overwhelmed',
+    'idle', 'idle-sleepy', 'idle-curious', 'idle-blank'];
+  var VERSION = '3.1.0';
 
-  /* 中英文规则 v0.3.0 定稿词表（design v3.0 §3.2，round-2 全主题增强）：
-     6 主题全增强——apologizing/confused/working/answering 扩词、overwhelmed 冻结 POC 扩充版（60+ 词条）、
-     waiting 新增显式待机词（位次最低，兜底语义不变）。评分 = 匹配词长 + 位次权重
-     （rules 位次：apologizing > overwhelmed > confused > working > answering > waiting），
-     persona.classifier / options.classifier 可整体覆盖。高危单字（错/累/烦/难/忙/困）刻意不收，
-     防「累加/麻烦/好难/帮忙/困难/忙里偷闲」误报。 */
+  /* 中英文规则词表（design v3.0 §3.2 定稿 + v3.1 idle 待机扩充）：
+     6 情绪主题 = v0.3.0 定稿（round-2 全主题增强、overwhelmed 冻结 POC 扩充版、waiting 显式待机词兜底）；
+     v3.1 增补 4 个 idle 待机主题（素材包 v3.0.0-v5），位次插在 answering 与 waiting 之间。
+     评分 = 匹配词长 + 位次权重（rules 位次：apologizing > overwhelmed > confused > working > answering
+     > idle-sleepy > idle-curious > idle-blank > idle > waiting）。
+     「困了/困死/想睡/没睡」等强负面困倦词维持 overwhelmed（存量实测契约不動）；
+     idle-sleepy 只收打盹/哈欠类温和待机词。persona.classifier / options.classifier 可整体覆盖。
+     高危单字（错/累/烦/难/忙/困）刻意不收，防「累加/麻烦/好难/帮忙/困难/忙里偷闲」「不困」误报。 */
   function classifyMessage(text, customClassifier) {
     if (typeof customClassifier === 'function') {
       var custom = customClassifier(String(text == null ? '' : text)) || {};
@@ -237,6 +245,10 @@
       { emotion: 'confused', re: /(\?|？|不懂|不明白|没明白|没听懂|没懂|没看懂|看不懂|搞不懂|搞不明白|咋|啥|啥意思|啥情况|什么意思|什么情况|什么鬼|什么玩意|疑惑|纳闷|费解|疑问|奇怪|什么叫|为什么|为何|如何|怎么回事|怎么弄|怎么用|怎么办|怎么搞|怎么回|what|why|how|confus|unclear)/i },
       { emotion: 'working', re: /(代码|文件|文档|表格|需求|数据|bug|fix|上线|迭代|测试|优化|重构|联调|评审|review|合并|提测|跟进|翻译|搜一下|找一下|查一下|看一下|看下|过一下|统计|记录|归档|备份|导出|导入|配置|环境|服务|接口|日志|安装|升级|更新|发版|提交|commit|push|重启|启动|运行|生成|处理|执行|分析|汇总|写入|任务|工作|跑一下|改一下|修一下|调一下|检查|部署|发布|打包|整理|排期|推进|code|file|run|build|analyz|task)/i },
       { emotion: 'answering', re: /(你好|请问|介绍|解释|回答|告诉我|帮我|怎么理解|说说|讲讲|聊聊|讲解|说明|咨询|问一下|问个|问下|总结一下|怎么说|科普|hello|hi |explain|answer|tell me)/i },
+      { emotion: 'idle-sleepy', re: /(打哈欠|哈欠|打盹|瞌睡|犯困|午睡|补觉|眯一会|眯一会儿|睡一会|睡一会儿|伸懒腰|无精打采|打不起精神|sleepy|yawn|drowsy|doze)/i },
+      { emotion: 'idle-curious', re: /(好奇|张望|瞅瞅|瞧一瞧|东看看|西看看|看了看四周|探头|探脑袋|这是什么|那是什么|curious|look around|peek)/i },
+      { emotion: 'idle-blank', re: /(发呆|放空|出神|走神|神游|愣住|呆住|大脑空白|呆呆|愣愣|zone out|space out|daze)/i },
+      { emotion: 'idle', re: /(无聊|好闲|闲得|没事做|打发时间|解解闷|闷得慌|陪我玩|跟我玩|聊聊天|bored|boring|kill time)/i },
       { emotion: 'waiting', re: /(等等|等一下|等会|等会儿|稍等|先这样|先到这|就这样吧|就这样了|没事|没事了|不用了|待机|待命|下班|休息|暂停)/i }
     ];
     var best = { emotion: 'waiting', matched: '', score: 0 };
@@ -380,7 +392,7 @@
 
   /* ================= 聚合导出 ================= */
   var api = {
-    version: '3.0.0',
+    version: '3.1.0',
     manifest: root.XIAODAI_MANIFEST,
     XiaodaiAgent: root.XiaodaiAgent,
     XiaodaiReactionBot: root.XiaodaiReactionBot,
