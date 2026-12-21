@@ -59,8 +59,8 @@ python3 -m http.server 8000
 
 | 方式 | 说明 |
 |---|---|
-| **轻量交付**（推荐） `7.4 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.1.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
-| **演示交付** `7.6 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.1.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
+| **轻量交付**（推荐） `7.3 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.1.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
+| **演示交付** `7.4 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.1.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
 | **标准交付** | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip`（分档体积以 `dist/RELEASE.json` 为准） |
 | **完整工程仓** | `git clone`，唯一事实来源（v2 帧驱动留档已随 2026-12-21 精简移除，v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件） |
 

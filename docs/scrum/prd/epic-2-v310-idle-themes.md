@@ -26,7 +26,7 @@ updated_at: "2026-12-21"
 
 **业务价值**: 待机场景（长时间无交互、助理空闲挂机）此前只能回落 waiting；idle 系列提供俏皮/困倦/好奇/发呆四种 45° 侧面待机表现，产品方可按场景挑选挂机形象。
 
-**范围**: 4 张 GIF 落包、manifest 6→10 主题、素材门禁参数化（idle-blank 16 帧/2s 例外）+ 指纹基线增补、运行时 THEMES 扩容、词表扩待机词 + 守界反例、文档契约同步、发布三档 + GitHub Release v3.1.0。**不含**: WebP 留档增补（v5 包无 WebP，`webp_archive` 归档机制维持存量 6 主题不动）、v2 帧驱动管线（封存）。
+**范围**: 4 张 GIF 落包、manifest 6→10 主题、素材门禁参数化（idle-blank 16 帧/2s 例外）+ 指纹基线增补、运行时 THEMES 扩容、词表扩待机词 + 守界反例、文档契约同步、发布三档 + GitHub Release v3.1.0（归档按 PR #7 精简裁定由 GitHub Release 承载，releases/ 目录归档已废止）。**不含**: WebP 留档增补（v5 包无 WebP，`webp_archive` 归档机制维持存量 6 主题不动）、v2 帧驱动管线（封存）。
 
 ## 素材包 v3.0.0-v5 盘点结论（2026-12-21 PM 实测）
 
@@ -68,5 +68,5 @@ gantt
 - [x] `node tests/verify.mjs` 与 `python3 tests/verify_assets.py` 全过（项数随 idle 扩测增长，以输出为准）——45/45 + 8/8 ALL PASS（2026-12-21）
 - [x] 10 主题全部可直挂、可 `request({ emotion })` 原子切换（含 idle-blank 16 帧档）——E2E 探针 11/11 + min 档冒烟 PASS
 - [x] 词表待机词实测命中 + 守界反例（「不困」「睡不着」类）不误报——57 场景 + 守界 10 条断言全过
-- [ ] `python3 tools/release.py --zip` 三档全过，GitHub Release v3.1.0（Latest）+ `releases/v3.1.0/` 归档（三档已全绿，Release/归档待 PR 合并）
+- [ ] `python3 tools/release.py --zip` 三档全过，GitHub Release v3.1.0（Latest，min/bot 两 zip + sha256 + RELEASE notes；归档按 PR #7 策略由 GitHub Release 承载）（三档已全绿，Release 待 PR 合并）
 - [x] 门面文档（使用文档/README）与源码实测逐字对照（不变量 3）——词表/主题表/寻址约定/API 断言按 src/ 与构建产物实测回填

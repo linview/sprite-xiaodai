@@ -4,32 +4,47 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。定版交付物下载见
 [GitHub Releases](https://github.com/linview/sprite-xiaodai/releases)。
 
-## [Unreleased]
+## [3.1.0] - 2026-12-21
 
-### Changed（2026-12-21 仓库精简——工程整理，未定版）
+[Release](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) · EPIC-2 交付（PR #8）；
+同日仓库精简（原 [Unreleased] 工程整理）随本版一并定版。
+
+### Added
+
+- **4 个 idle 待机主题**（素材包 v3.0.0-v5 接入，STORY-2-01 / STORY-2-02）：idle（俏皮待机）/
+  idle-sleepy（困倦）/ idle-curious（好奇张望）/ idle-blank（放空发呆），45° 侧面待机表现——
+  长时间无交互场景不再只能回落 waiting。THEMES 6→10、demo 页主题选择同步，预载与原子切换逻辑
+  零改动（向后兼容 MINOR）。idle-blank 为帧数档例外：16 帧 / 2s / 125ms·帧⁻¹，
+  GIF 寻址按主题声明 `{theme}_{frame_count}.gif`。
+- **词表扩显式待机词**：打哈欠 / 瞌睡 / 发呆 / 无聊等中英文词组，位次插在 answering 与 waiting 之间
+  （apologizing > overwhelmed > confused > working > answering > idle-sleepy > idle-curious >
+  idle-blank > idle > waiting），waiting 兜底语义不变；高危单字守界对新词同样适用，
+  守界反例扩测（「不困，继续改 bug」→ working、「睡不着，失眠了」→ waiting，不误报 idle-sleepy）。
+  场景回归 45→57 全命中，存量 45 场景契约零变动。
+- 素材门禁参数化：`verify_assets.py` 帧数 / 时长 / fps / 命名按主题声明值校验
+  （32 帧标准档 + idle-blank 16 帧例外档），sha256 指纹基线 6→10 条（v3.1.0 冻结）；
+  v5 包实测存量 6 主题逐字节一致，不变量 1 存量指纹零改动。
+- 本文件（CHANGELOG.md）：v1.0 → v3.1.0 全史版本叙事。
+
+### Changed（2026-12-21 仓库精简）
 
 - **releases/ 目录归档废止**：定版交付包不再随仓库提交（`.gitignore` 已覆盖 `releases/`），
   版本化发布统一走 GitHub Release 附件；本文件成为版本叙事唯一入口（README 版本历史表已指向此处）。
-- **v2 帧驱动素材与管线移除**：`raw/`、`sheets/`、`frames/`、`frames_alpha/`、`frames16/`、
+- **git 历史重写**（filter-repo）：v2 素材与管线路径自全部历史抹除，clone 体积从 ~204 MB 降至 ~20 MB 级；
+  旧 commit SHA 全部失效（过程文档中的 SHA 引用以叙事为准）。
+- `docs/images/` 10 张 v2 过程截图 PNG 移除（5 张被文档引用的 SVG 保留）；
+  full 档随 `gif/` 投影收敛（本版起 10 张守成 GIF，分档体积以 `dist/RELEASE.json` 为准）。
+- `manifest.json` `archive_note`、`tests/`、`docs/`（发布SOP / 开发文档 / design v3.0）中的
+  素材留档声明同步改写为精简后表述；v3.0.0 附件 zip 与精简后产物的 `archive_note` 文案差异
+  随本版重建产物统一。
+
+### Removed（2026-12-21 仓库精简）
+
+- **v2 帧驱动素材与管线**：`raw/`、`sheets/`、`frames/`、`frames_alpha/`、`frames16/`、
   `frames16_alpha/`、`interp-experiment/`、`gif/` 中 30 个 v2 遗留文件（v1 原始 gif / 16 帧稳定 gif /
   loop gif / 两个 webp 系列）、根部 `build.py` / `enhance.py` / `promote16.py` 与
   `tools/fix_alpha.py` / `tools/make_gif16.py`——v3 全链路（构建/校验/发布/部署/运行时）对它们零引用。
   v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件。
-- **git 历史重写**（filter-repo）：上述路径自全部历史抹除，clone 体积从 ~204 MB 降至 ~20 MB 级；
-  旧 commit SHA 全部失效（过程文档中的 SHA 引用以叙事为准）。
-- `docs/images/` 10 张 v2 过程截图 PNG 移除（5 张被文档引用的 SVG 保留）；
-  full 档随 `gif/` 投影收敛为 6 张守成 GIF，体积显著下降（分档体积以 `dist/RELEASE.json` 为准）。
-- `manifest.json` `archive_note`、`tests/`、`docs/`（发布SOP / 开发文档 / design v3.0）中的
-  素材留档声明同步改写为精简后表述。
-
-### Added
-
-- 本文件（CHANGELOG.md）：v1.0 → v3.0.0 全史版本叙事。
-
-### 说明
-
-- 定版 Release v3.0.0 附件 zip 与精简后工作区产物存在 `archive_note` 文案差异（定版不追改；
-  下次定版时统一）。`raw/xiaodai-v3.0.0-v4-assets.zip`（素材调研源包，gitignored）不属 git 管辖，未随精简移动。
 
 ## [3.0.0] - 2026-12-20
 

@@ -9,7 +9,7 @@ story_points: 3
 assignee: "linview"
 start_date: "2026-12-21"
 target_date: "2026-12-23"
-verification_evidence: ["30c9f5e"]
+verification_evidence: ["1adcb9c"]
 dependencies:
   - "STORY-2-01"
 tags: ["v3.1.0", "runtime", "classifier", "release"]
@@ -38,7 +38,7 @@ updated_at: "2026-12-21"
    - `docs/使用文档.md`：主题表 6→10（含 idle-blank 16 帧/2s 例外）、词表说明补待机词、API 断言零变更复核
    - README：badge v3.1.0 + 版本历史记 v3.1.0 行
    - `docs/开发文档.md` 与 `docs/design/system_architecture_v3.0.md`：增补 v3.1 节（10 主题清单、idle-blank 16 帧例外、词表边界与位次、素材准入沿用 POC §八 指纹门禁流程）
-7. **发行**: `python3 tools/release.py --zip` 三档（min/bot 档裁剪清单含 idle 4 主题，交付档 manifest 不引用未打包文件）→ GitHub Release `v3.1.0`（Latest，min/bot 两 zip + sha256）→ `releases/v3.1.0/` 归档入库
+7. **发行**: `python3 tools/release.py --zip` 三档（min/bot 档裁剪清单含 idle 4 主题，交付档 manifest 不引用未打包文件）→ GitHub Release `v3.1.0`（Latest，min/bot 两 zip + sha256）。归档策略按 PR #7 精简裁定：releases/ 目录归档已废止，版本化交付统一由 GitHub Release 附件承载
 
 ## 验收标准
 
@@ -49,7 +49,7 @@ updated_at: "2026-12-21"
 - [x] 守界反例不误报（否定语境不落 idle-sleepy 等）
 - [x] `reactToMessage` 返回五键契约与 `reaction`/`emotion`/`error` 事件协议零变更（存量断言不动）
 - [x] `xiaodai.js` 头部版本 3.1.0，UMD 双端可用
-- [ ] 三档发布自检全过；GitHub Release v3.1.0 资产 sha256 与 `dist/RELEASE.json` 一致；`releases/v3.1.0/` 归档（三档自检已全绿，Release/归档待 PR 合并后执行）
+- [ ] 三档发布自检全过；GitHub Release v3.1.0 资产 sha256 与 `dist/RELEASE.json` 一致（归档按 PR #7 策略由 GitHub Release 承载，releases/ 已废止）（三档自检已全绿，Release 待 PR 合并后执行）
 
 ### 测试标准（按实现阶段）
 
@@ -62,4 +62,4 @@ updated_at: "2026-12-21"
 
 - [x] Phase 1: THEMES 扩容 + 词表扩充 + verify.mjs 扩测跑通
 - [x] Phase 2: build VERSION / demo 页 / 文档契约同步（对照源码逐字复核）
-- [ ] Phase 3: release.py 三档 + GitHub Release v3.1.0 + releases/ 归档（三档已完成，Release/归档待 PR 合并）
+- [ ] Phase 3: release.py 三档 + GitHub Release v3.1.0（Latest + RELEASE notes）（三档已完成，Release/归档待 PR 合并）
