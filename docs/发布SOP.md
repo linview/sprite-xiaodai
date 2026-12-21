@@ -1,10 +1,10 @@
 # 发布 SOP · 从工程仓到瘦身交付包
 
-> **一句话原则**：工程仓保持完整（守成 GIF、v2 留档素材、源码、校验脚本一个都不删），
-> **瘦身只发生在发布产物里**。`dist/` 是纯输出，随时可以删掉重新生成；工程仓是唯一事实来源。
+> **一句话原则**：工程仓即 v3 守成档的精简面貌（守成 GIF、源码、校验脚本、现行文档），
+> **产物瘦身由流水线分档投影**。`dist/` 是纯输出，随时可以删掉重新生成；工程仓是唯一事实来源。
 
-> 适用版本 **v3.0.0**（守成 GIF 档）。v2.0.2 的 WebP 转码流水线与 PNG sheet 交付档已随 v3 退役，
-> 历史版本见 git。
+> 适用版本 **v3.0.0**（守成 GIF 档）。v2 帧驱动时代的素材与管线已随 2026-12-21 仓库精简移除
+> （含 git 历史重写）；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件，版本叙事见根 `CHANGELOG.md`。
 
 ---
 
@@ -28,10 +28,14 @@ full 档随 `docs/` 带入故引用有效。
 
 | 进交付包 | 不进交付包 | 原因 |
 |---|---|---|
-| `xiaodai.js` `manifest.json` | `src/` `tools/` `*.py` | 源码与工具是研发资产 |
-| `gif/`（min/bot 档仅 6 张守成 GIF；full 档为工程仓 `gif/` 整目录投影，含 v2 留档历史素材） | `sheets/` `frames*/` | v2 帧驱动留档素材，运行时不用 |
-| `index.html` `preview-reaction-bot.html` | `raw/` `interp-experiment/` | 上游原图与插值管线是工程资产 |
-| `README.md`；full 档含 `docs/` | `dist/` | 发布产物本身，不递归打包 |
+| `xiaodai.js` `manifest.json` | `src/` `tools/` | 源码与工具是研发资产 |
+| `gif/`（6 张守成 GIF，三档同源直拷） | `dist/` `site/` | 发布产物本身，不递归打包 |
+| `index.html` `preview-reaction-bot.html` | | |
+| `README.md`；full 档含 `docs/` | | |
+
+> 2026-12-21 精简注记：`sheets/` `frames*/` `raw/` `interp-experiment/` 与根部 v2 素材脚本
+> 已随仓库精简移除（不再属于工程资产，历史亦经重写抹除）；full 档的 `gif/` 投影随之收敛为
+> 6 张守成 GIF。
 
 **硬性规则**：交付档的 `manifest.json`（以及内联进 `xiaodai.js` 的那份）
 **不允许引用本档没有打包的文件**。流水线按档裁剪 `webp_archive` 等字段，
@@ -65,7 +69,7 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 |---|---|---|---|---|
 | 轻量交付 | `dist/release-min/` | **4.7 MB** | `xiaodai.js` + `gif/` + 裁剪清单 + 轻量 README | 纯运行时接入 |
 | 演示交付 | `dist/release-min-bot/` | **4.9 MB** | min + 两个演示页 + 文档正文 | 开箱即看 Reaction Bot |
-| 标准交付 | `dist/release-full/` | **34.8 MB** | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 首次接入、留全量文档 |
+| 标准交付 | `dist/release-full/` | **7.5 MB** | GIF 素材 + 页面 + 全部文档（含 POC 留档 WebP 引用） | 首次接入、留全量文档 |
 
 三档差异（务必告诉接入方）：
 
@@ -103,7 +107,7 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 ## 6. 回滚与重生成
 
 - `dist/` 完全是输出：`rm -rf dist && python3 tools/release.py` 即可从工程仓重新生成。
-- 工程仓不做破坏性瘦身；要"瘦身"请改流水线里的 `FULL_INCLUDE` / 档位定义，不要删工程文件。
+- 工程仓已于 2026-12-21 完成精简（v2 素材移除 + 历史重写）；现役面貌下要再调产物边界，改流水线里的 `FULL_INCLUDE` / 档位定义，不要手删工程文件。
 - 每次发布都会写 `dist/RELEASE.json`，含 `xiaodai.js` 与素材的指纹，可用于核对线上版本。
 
 ---
@@ -116,7 +120,14 @@ python3 tools/release.py --skip-verify   # 素材没动过、只想重出包时�
 - **minor**：新增主题 / 词表扩充（素材与接口协议不变）；
 - **major**：素材形态或对外接口协议变化（v3.0.0 即素材形态换代：v2 帧驱动 → GIF 守成直挂）。
 
-定版发布记录（GitHub Release + `releases/` 归档）见仓库 [Releases](https://github.com/linview/sprite-xiaodai/releases) 与 `releases/README.md`。
+**定版发布流程**（`releases/` 目录归档已废止，版本化发布 = GitHub Release）：
+
+1. `python3 tools/release.py --zip` 出包，记下 `dist/RELEASE.json` 分档指纹；
+2. GitHub 建 Release（先建本体再 `gh release upload` 逐资产传 zip + sha256 文本，上传超时重试即可）；
+3. 根 `CHANGELOG.md`：`[Unreleased]` 收口为 `[X.Y.Z] - YYYY-MM-DD` 定版段，补 Release 链接；
+4. README badge 与 `tools/build.mjs` 的 `VERSION` 同步。
+
+版本叙事与历史沿革见根 [`CHANGELOG.md`](../CHANGELOG.md) 与仓库 [Releases](https://github.com/linview/sprite-xiaodai/releases)。
 
 ---
 

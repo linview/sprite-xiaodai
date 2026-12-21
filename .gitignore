@@ -4,9 +4,11 @@ dist/
 # CI Pages 演示包（deploy-pages.yml 组装，actions/upload-pages-artifact 消费后即弃）
 site/
 
-# 已归档的发布包：releases/ 要入库，随版本一起留档
+# zip 一律不入库：定版交付物走 GitHub Release 附件（版本叙事见 CHANGELOG.md）
 *.zip
-!releases/**/*.zip
+
+# releases/：本地归档目录（如自行留存）不入库
+releases/
 
 # 系统 / 编辑器杂项
 .DS_Store
@@ -17,3 +19,4 @@ __pycache__/
 
 # POC 侵入式验证 worktree（用完即弃，不入库）
 .worktrees/
+.claude/worktrees/

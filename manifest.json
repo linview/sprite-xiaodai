@@ -19,7 +19,7 @@
     "runtime": "xiaodai.js：浏览器全局直挂 XiaodaiAgent / XiaodaiReactionBot（classifyMessage / THEMES / VERSION 挂构造器静态属性）；Node require 得命名空间 { XiaodaiAgent, XiaodaiReactionBot, classifyMessage, THEMES }",
     "assets_convention": "素材按 {basePath}{theme}_32.gif 约定寻址，basePath 指向素材目录（如 'gif/'）；无需逐主题配置路径",
     "classifier": "内置中英文规则情绪识别（design v3.0 §3.2 词表定稿），可经 options.classifier / options.persona.classifier 整体替换",
-    "archive_note": "v2 8/16 帧 PNG sheet（sheets/、frames*/）与本版 32 帧 WebP 留档素材均保留库内，可由素材管线重新生成；v2 帧驱动 manifest 档见 git 历史（2.0.2）"
+    "archive_note": "v2 8/16 帧 PNG sheet 素材与素材管线已随 2026-12-21 仓库精简移除（含历史重写）；本版 32 帧 WebP 留档（webp_archive 字段）保留库内作校验门禁依赖；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件"
   },
   "themes": [
     {
