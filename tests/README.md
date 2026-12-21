@@ -29,13 +29,10 @@ python3 tests/verify_assets.py  # 素材门禁（8 项，需 Pillow；校验对�
 
 ## 测试证据索引（留在原位、不迁入 tests/）
 
-以下资产是校验的**输入或证据**，被 manifest / 脚本按相对路径引用，移动会断链，故原地留档：
+以下资产是校验的**输入或证据**，被 manifest / 脚本按相对路径引用，移动会断链，故原地留档（v2 素材管线证据——稳定化报告 / 插值原图 / 网格原图——已随 2026-12-21 仓库精简移除，v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件）：
 
 | 证据 | 位置 | 被谁消费 |
 |---|---|---|
-| v4 稳定化报告（6 份 JSON） | `interp-experiment/*_16_stable_v4_report.json` | v2 留档（校验器随 v2.0.2 退役，git 历史可溯） |
-| 插值上游原图（49 张 halfway） | `interp-experiment/raw/` | v2 素材管线 ③ 的输入（管线已封存留档） |
-| 主题网格原图 | `raw/` | v2 素材管线 ① 的输入（管线已封存留档） |
 | v3 GIF 字节基线 | `tests/verify_assets.py` `POC_BASELINE_SHA256` 指纹常量 | `gif/{theme}_32.gif` 落包 sha256 对照（STORY-1-01 逐文件验证一致后由 POC 冗余副本升级为常量，STORY-1-02 POC 清理） |
 | WebP 终裁留档 | `docs/analysis/poc_32frame_adoption/assets/sheets/` | `manifest.json` `webp_archive` 引用（`verify.mjs` §2 校验在库） |
-| 定版交付归档 | `releases/` | 发布基线对照（README 获取链接指向） |
+| 定版交付物 | GitHub Release（v2.0.0 / v2.0.1 / v3.0.0 附件 zip + sha256） | 发布基线对照（README 获取链接指向）；版本叙事见根 CHANGELOG.md |

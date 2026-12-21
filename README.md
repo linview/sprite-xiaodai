@@ -61,7 +61,7 @@ python3 -m http.server 8000
 |---|---|
 | **轻量交付**（推荐） `4.7 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.0.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
 | **演示交付** `4.9 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.0.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
-| **标准交付** `34.8 MB` | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip` |
+| **标准交付** `7.5 MB` | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip` |
 | **完整工程仓** | `git clone`，含 v2 帧驱动留档素材与插值管线，是唯一事实来源 |
 
 三档差异详见 [docs/发布SOP.md](docs/发布SOP.md)；全部发布档见 [Releases](https://github.com/linview/sprite-xiaodai/releases)。
@@ -108,8 +108,7 @@ xiaodai-sprite-release/
 ├── src/                        可迭代源码：xiaodai-agent.js / xiaodai-reaction-bot.js / demo/
 ├── tools/                      构建 · 发布：build.mjs / release.py / pack_min.py
 ├── tests/                      回归校验：verify.mjs（运行时逻辑 42 项）/ verify_assets.py（素材门禁 8 项）
-├── sheets/                     v2 帧驱动留档素材（WebP 终裁留档 + PNG sheet，不随交付档发布）
-├── releases/                   已定版交付包归档（随仓库留档）
+├── CHANGELOG.md                版本叙事（定版发布记录，Keep a Changelog 格式）
 └── dist/                       发布产物（tools/release.py 生成，可随时删除重建，不入库）
 ```
 
@@ -127,7 +126,7 @@ python3 tools/release.py --zip  # 发布：预检 → 构建 → 组装三档 �
 - 运行时：**无任何依赖**。
 - 构建与校验：Node ≥ 16（无第三方包）；Python 3 + Pillow（仅素材门禁，建议 pyenv 3.11.13）。
 - `xiaodai.js` 与两个 HTML 都是生成物，不要手改——改 `src/**` 或 `manifest.json` 后重新 `node tools/build.mjs`。
-- v2 素材管线（16 帧稳定化 / sheet 生成）已随守成档封存留档，见 git 历史与 `docs/研发过程纪实.md`。
+- v2 素材管线（16 帧稳定化 / sheet 生成）已随 2026-12-21 仓库精简移除（含历史重写）；v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件，踩坑实录见 `docs/研发过程纪实.md`。
 
 ## 质量保障
 
@@ -137,15 +136,6 @@ python3 tools/release.py --zip  # 发布：预检 → 构建 → 组装三档 �
 
 ## 版本历史
 
-| 版本 | 内容 |
-|---|---|
-| **v3.0.0** | 守成 GIF 档交付：每主题一张 32 帧 GIF 直挂（5s 循环），响应层工程化（预载零闪白 / 排队后写覆盖 / 事件协议 / 可插拔识别器），45 场景词表全命中闭环 issue #4 情绪辨识度目标；v2 帧驱动 API 退役为留档 |
-| v2.0.2 | 工具清理：移除管线死输出与 manifest 幽灵引用，校验脚本集中到 `tests/` |
-| v2.0.1 | 修复：`request()`/`reactToMessage()` 情绪切换静默失效（issue #2）、`playPhrase()` 反馈联动窗口期误抛（回归 §9）；归档与 release 资产重建 |
-| v2.0 | 交付包重整：单文件 `xiaodai.js`、单页 SPA、透明资产重建、双回归校验、三类文档 |
-| v1.3 | 情绪顿挫感：`CADENCE` 语义标注、`setCadence()`、短语 41→46 |
-| v1.2 | `XiaodaiReactionBot`：随机短语编排、安全边界切换、情绪识别 |
-| v1.1 | 16 帧稳定版（v4）纳入主包 |
-| v1.0 | 6 主题 × 8 帧原版 + `XiaodaiAgent` |
+版本沿革与定版发布记录见 [CHANGELOG.md](CHANGELOG.md)（Keep a Changelog 格式；定版交付物下载见 [GitHub Releases](https://github.com/linview/sprite-xiaodai/releases)）。
 
 v3 设计与协议见 [docs/design/system_architecture_v3.0.md](docs/design/system_architecture_v3.0.md)；v2 完整变更见 [docs/开发文档.md](docs/开发文档.md) 第 13 节。
