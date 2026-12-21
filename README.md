@@ -1,12 +1,12 @@
 # magic-xiaodai 情绪 Sprite + Reaction Bot
 
 [![Live Demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-brightgreen)](https://linview.github.io/sprite-xiaodai/)
-![version](https://img.shields.io/badge/version-3.0.0-0052cc)
+![version](https://img.shields.io/badge/version-3.1.0-0052cc)
 ![dependencies](https://img.shields.io/badge/dependencies-0-green)
-![bundle](https://img.shields.io/badge/min%20bundle-4.7_MB-9cf)
-![sprite](https://img.shields.io/badge/sprite-320%C3%97364%20%C2%B7%206%20themes-orange)
+![bundle](https://img.shields.io/badge/min%20bundle-7.4_MB-9cf)
+![sprite](https://img.shields.io/badge/sprite-320%C3%97364%20%C2%B7%2010%20themes-orange)
 
-> 同一个角色、6 种情绪，每主题一张 32 帧 GIF（5 秒循环直挂）。
+> 同一个角色、10 个主题（6 情绪 + 4 idle 待机），每主题一张 GIF（标准档 32 帧/5s、idle-blank 16 帧/2s 直挂）。
 > 一个 `<script>`、三行代码，让产品里出现一个「能对消息做出反应」的动画头像——预载零闪白、中英文情绪识别、零依赖单文件。
 
 | 等待中 `waiting` | 工作中 `working` | 问答中 `answering` |
@@ -59,10 +59,10 @@ python3 -m http.server 8000
 
 | 方式 | 说明 |
 |---|---|
-| **轻量交付**（推荐） `4.7 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.0.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
-| **演示交付** `4.9 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.0.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.0.0) |
-| **标准交付** `7.5 MB` | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip` |
-| **完整工程仓** | `git clone`，含 v2 帧驱动留档素材与插值管线，是唯一事实来源 |
+| **轻量交付**（推荐） `7.4 MB` | `xiaodai.js` + `gif/` 纯运行时，解压即接：[v3.1.0 min zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
+| **演示交付** `7.6 MB` | min + 两个演示页 + 文档正文，开箱即看 Reaction Bot：[v3.1.0 min-bot zip](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) |
+| **标准交付** | GIF 素材 + 页面 + 全部文档，一条命令重建：`python3 tools/release.py --zip`（分档体积以 `dist/RELEASE.json` 为准） |
+| **完整工程仓** | `git clone`，唯一事实来源（v2 帧驱动留档已随 2026-12-21 精简移除，v2 定版交付物见 GitHub Release v2.0.0 / v2.0.1 附件） |
 
 三档差异详见 [docs/发布SOP.md](docs/发布SOP.md)；全部发布档见 [Releases](https://github.com/linview/sprite-xiaodai/releases)。
 
@@ -77,7 +77,7 @@ python3 -m http.server 8000
 | `reactToMessage(text)` | 识别情绪 → 切主题，返回 `{ emotion, matched, score, from }` |
 | `request({ emotion })` | 业务事件直接切主题（排队后写覆盖） |
 | `setEmotion(id)` | 手动切主题 |
-| `preloader.warmup(cb)` | 全 6 主题暖机，之后切换零等待零闪白 |
+| `preloader.warmup(cb)` | 全 10 主题暖机，之后切换零等待零闪白 |
 | `on(evt, fn)` / `off(evt, fn)` | 事件订阅（`reaction` / `emotion` / `error`） |
 | `getState()` / `destroy()` | 状态查询与生命周期 |
 

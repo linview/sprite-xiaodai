@@ -8,7 +8,8 @@ window.__botView = (function () {
   var bot = null;
   var LABELS = {
     waiting: '等待中', working: '工作中', answering: '问答中',
-    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中'
+    confused: '疑惑中', apologizing: '抱歉ing', overwhelmed: '崩溃中',
+    idle: '待机·俏皮', 'idle-sleepy': '待机·困倦', 'idle-curious': '待机·好奇', 'idle-blank': '待机·发呆'
   };
 
   api.init = function (opts) {
@@ -81,7 +82,7 @@ window.__botView = (function () {
     });
 
     $('warmup').onclick = function () {
-      pushTrace('预载全部 6 主题…');
+      pushTrace('预载全部 10 主题…');
       bot.preloader.warmup(function () { pushTrace('全部就绪，后续切换零等待（零闪白）'); });
     };
     $('bgToggle').onclick = function () {
@@ -115,7 +116,7 @@ window.__botView = (function () {
     $('cap').textContent = themeName(bot.emotion);
     $('sub').textContent = bot.emotion + ' · 32 帧 GIF · 5s 循环直挂';
     $('state').textContent = themeName(bot.emotion);
-    appendMsg('bot', '你好，我是小戴。发一句话试试看，我会根据语气切换情绪主题；也可以先点「预载全部 6 主题」再切换，观察零闪白。');
+    appendMsg('bot', '你好，我是小戴。发一句话试试看，我会根据语气切换情绪主题；也可以先点「预载全部 10 主题」再切换，观察零闪白。');
 
     api.ready = true;
     return api;

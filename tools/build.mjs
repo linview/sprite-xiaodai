@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
 const DEMO = join(SRC, 'demo');
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 
 /* 可选参数（供 tools/pack_min.py 生成精简运行时包时使用）：
  *   --manifest=<path>  用指定的 manifest.json 内联进 xiaodai.js

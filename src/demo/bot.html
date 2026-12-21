@@ -1,7 +1,7 @@
 <section id="view-bot" class="view" hidden>
   <header>
     <h1>Reaction Bot · 情绪主题切换</h1>
-    <div class="sub">同一角色 / 6 主题 {theme}_32.gif（320×364 · 5 秒循环直挂）；消息情绪识别 → 预载完成后原子切换，零闪白。v2 帧驱动 API（动作短语 / 顿挫 / 活跃度 / seed）在 v3 守成档不存在，接口协议见设计文档 §4。</div>
+    <div class="sub">同一角色 / 10 主题 {theme}_{frames}.gif（320×364 · 标准档 5s、idle 待机档 idle-blank 2s 直挂）；消息情绪识别 → 预载完成后原子切换，零闪白。v2 帧驱动 API（动作短语 / 顿挫 / 活跃度 / seed）在 v3 守成档不存在，接口协议见设计文档 §4。</div>
     <div class="links">
       <a href="#/">← 返回首页</a>
       <a href="preview-reaction-bot.html" id="standaloneLink">独立页面打开本页 →</a>
@@ -18,7 +18,7 @@
           <div class="group"><label>情绪主题</label><span id="themePills"></span></div>
         </div>
         <div class="toolbar">
-          <div class="group"><button class="btn" id="warmup">预载全部 6 主题</button></div>
+          <div class="group"><button class="btn" id="warmup">预载全部 10 主题</button></div>
           <div class="group"><button class="btn" id="bgToggle">深/浅背景（验 GIF 硬边）</button></div>
         </div>
 
@@ -47,7 +47,7 @@
     <div class="card notes">
       <h2>机制说明</h2>
       <ol>
-        <li><b>GIF 直挂自播：</b>每个情绪主题是一张 32 帧 GIF（<code>{basePath}{theme}_32.gif</code>），由 <code>&lt;img&gt;</code> 直接播放，内容真实感完整保留，5 秒循环。</li>
+        <li><b>GIF 直挂自播：</b>每个主题是一张 GIF（<code>{basePath}{theme}_{frames}.gif</code>，标准档 32 帧/5s，idle-blank 16 帧/2s），由 <code>&lt;img&gt;</code> 直接播放，内容真实感完整保留，无缝循环。</li>
         <li><b>预载零闪白：</b>主题切换前先预载目标 GIF，decode 完成后才原子替换 <code>src</code>——暖机后切换无任何白屏/空帧。</li>
         <li><b>排队后写覆盖：</b>预载进行中收到新的切换请求时，旧目标直接作废、只生效最新一条——连续快速操作不会闪现中间主题。</li>
         <li><b>中英文情绪识别：</b>内置规则词表（round-2 全主题增强版，评分 = 匹配词长 + 位次权重），可用 <code>options.classifier</code> / <code>persona.classifier</code> 整体替换为自己的模型。</li>
