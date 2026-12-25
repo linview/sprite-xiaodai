@@ -4,6 +4,13 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。定版交付物下载见
 [GitHub Releases](https://github.com/linview/sprite-xiaodai/releases)。
 
+## [Unreleased]
+
+### Added
+
+- `CLAUDE.md`（Claude Code 项目指引）入库：v3.1.0 版本坐标 / 常用命令与双门禁（45+8）/ 架构速览 /
+  三条不可违反不变量 / 关键坑（HTTPS push 挂起的 SSH 恢复法、重写前历史备份 bundle 位置）。
+
 ## [3.1.0] - 2026-12-21
 
 [Release](https://github.com/linview/sprite-xiaodai/releases/tag/v3.1.0) · EPIC-2 交付（PR #8）；
